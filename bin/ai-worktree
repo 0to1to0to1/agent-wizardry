@@ -1,0 +1,2 @@
+#!/bin/sh
+exec node "$(dirname "$0")/../platforms/claude/worktree.mjs" --projects "${AGENT_WIZARDRY_PROJECTS:-$HOME/.agent-wizardry/projects}" "$@"

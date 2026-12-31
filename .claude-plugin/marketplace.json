@@ -1,0 +1,15 @@
+{
+  "name": "agent-wizardry",
+  "owner": {
+    "name": "0to1to0to1",
+    "url": "https://github.com/0to1to0to1"
+  },
+  "description": "A flow for coding agents: from a ticket to a brief, a plan, tested code, audits and a report. You decide.",
+  "plugins": [
+    {
+      "name": "agent-wizardry",
+      "source": "./",
+      "description": "A flow for coding agents: from a ticket to a brief, a plan, tested code, audits and a report. You decide."
+    }
+  ]
+}

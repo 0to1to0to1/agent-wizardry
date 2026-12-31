@@ -1,0 +1,34 @@
+{
+  "name": "agent-wizardry",
+  "version": "0.1.0",
+  "description": "A flow for coding agents: from a ticket to a brief, a plan, tested code, audits and a report. You decide.",
+  "author": {
+    "name": "0to1to0to1",
+    "url": "https://github.com/0to1to0to1"
+  },
+  "license": "MIT",
+  "skills": "./development/skills/",
+  "agents": [
+    "./platforms/claude/agents/dumbledore.md",
+    "./platforms/claude/agents/lupin.md",
+    "./platforms/claude/agents/madam-pince.md",
+    "./platforms/claude/agents/mcgonagall.md",
+    "./platforms/claude/agents/moody.md",
+    "./platforms/claude/agents/sirius.md",
+    "./platforms/claude/agents/snape.md",
+    "./platforms/claude/agents/student-backend.md",
+    "./platforms/claude/agents/student-database.md",
+    "./platforms/claude/agents/student-frontend.md",
+    "./platforms/claude/agents/student-hero.md",
+    "./platforms/claude/agents/weasley-twins.md"
+  ],
+  "hooks": "./platforms/claude/hooks/hooks.json",
+  "userConfig": {
+    "learning_folder": {
+      "type": "directory",
+      "title": "Learning folder",
+      "description": "Where the skill take-lesson keeps your notes. It holds only general knowledge, no project data.",
+      "default": "~/.agent-wizardry/learning"
+    }
+  }
+}
