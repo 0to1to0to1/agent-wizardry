@@ -19,7 +19,7 @@ function environment(overrides = {}) {
         auditor: { allowed: [], blocked: null },
         reviewer: { allowed: [], blocked: null },
         qa: { allowed: [`${TASKS}*/e2e/`], blocked: [] },
-        'student-frontend': { allowed: null, blocked: [TASKS] },
+        'wizard-frontend': { allowed: null, blocked: [TASKS] },
       },
     },
     git: {
@@ -246,7 +246,7 @@ test('denies a pattern match one folder deeper, because a star stands for one fo
 });
 
 test('denies an executor edit in the briefs and plans, because the orchestrator records progress', () => {
-  assert.equal(decisionOf(edit(`${TASK}progress.md`, 'student-frontend')), 'deny');
+  assert.equal(decisionOf(edit(`${TASK}progress.md`, 'wizard-frontend')), 'deny');
 });
 
 test('denies every edit of the read-only auditor', () => {

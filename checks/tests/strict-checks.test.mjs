@@ -10,14 +10,14 @@ function checksFor(level, overrides = {}) {
   return strictChecks({ level, files: ['src/App.tsx', 'README.md'], commits: [], tools: TOOLS, ...overrides });
 }
 
-test('lints the changed source files with the project config at the homework level', () => {
-  const [lint] = checksFor(LEVELS.HOMEWORK);
+test('lints the changed source files with the project config at the changes level', () => {
+  const [lint] = checksFor(LEVELS.CHANGES);
 
   assert.deepEqual([lint.name, lint.args], ['lint (your rules)', [TOOLS.lintScript, '--config', TOOLS.lintConfig, 'src/App.tsx']]);
 });
 
 test('lints only the lines of the given commits', () => {
-  const [lint] = checksFor(LEVELS.HOMEWORK, { commits: ['abc'] });
+  const [lint] = checksFor(LEVELS.CHANGES, { commits: ['abc'] });
 
   assert.deepEqual(lint.args, [TOOLS.lintScript, '--config', TOOLS.lintConfig, '--commit', 'abc', 'src/App.tsx']);
 });
@@ -30,8 +30,8 @@ test('lints after each edit, and runs nothing slower', () => {
   assert.deepEqual(checksFor(LEVELS.EDIT).map(({ name }) => name), ['lint (your rules)']);
 });
 
-test('adds no strict check at the term, storybook and final levels yet', () => {
-  const levels = [LEVELS.TERM, LEVELS.STORYBOOK, LEVELS.FINAL];
+test('adds no strict check at the stage, storybook and final levels yet', () => {
+  const levels = [LEVELS.STAGE, LEVELS.STORYBOOK, LEVELS.FINAL];
 
   assert.deepEqual(
     levels.map((level) => checksFor(level).length),
@@ -40,7 +40,7 @@ test('adds no strict check at the term, storybook and final levels yet', () => {
 });
 
 test('skips the lint and says how to install, when the tools are not installed', () => {
-  const [lint] = checksFor(LEVELS.HOMEWORK, { tools: { ...TOOLS, installed: false } });
+  const [lint] = checksFor(LEVELS.CHANGES, { tools: { ...TOOLS, installed: false } });
 
   assert.match(lint.skipReason, /npm install/);
 });
@@ -55,7 +55,7 @@ const LAYERS = {
 };
 
 test('runs the strict typecheck of each layer the changed files touch, with only that layer files', () => {
-  const checks = checksFor(LEVELS.HOMEWORK, { tools: LAYERS, files: ['src/App.tsx', 'src/tests/App.test.tsx'] });
+  const checks = checksFor(LEVELS.CHANGES, { tools: LAYERS, files: ['src/App.tsx', 'src/tests/App.test.tsx'] });
 
   assert.deepEqual(
     checks.filter(({ name }) => name.startsWith('strict typecheck')).map(({ name, args }) => [name, args]),
@@ -63,8 +63,8 @@ test('runs the strict typecheck of each layer the changed files touch, with only
   );
 });
 
-test('runs the strict typecheck at the term level on the lines of its commits', () => {
-  const checks = checksFor(LEVELS.TERM, { tools: LAYERS, commits: ['abc'], files: ['server/route.ts'] });
+test('runs the strict typecheck at the stage level on the lines of its commits', () => {
+  const checks = checksFor(LEVELS.STAGE, { tools: LAYERS, commits: ['abc'], files: ['server/route.ts'] });
 
   assert.deepEqual(
     checks.map(({ name, args }) => [name, args]),
@@ -80,7 +80,7 @@ const WITH_BOUNDARIES = {
 };
 
 test('checks the import boundaries of the changed source files with the project rules, reading the project roots through a cache', () => {
-  const checks = checksFor(LEVELS.TERM, { tools: WITH_BOUNDARIES, commits: ['abc'] });
+  const checks = checksFor(LEVELS.STAGE, { tools: WITH_BOUNDARIES, commits: ['abc'] });
 
   assert.deepEqual(
     checks.map(({ name, args }) => [name, args]),
@@ -109,7 +109,7 @@ test('checks the import boundaries of the changed source files with the project 
 });
 
 test('adds no boundaries check when the project has no boundary rules', () => {
-  const checks = checksFor(LEVELS.TERM);
+  const checks = checksFor(LEVELS.STAGE);
 
   assert.equal(
     checks.some(({ name }) => name === 'boundaries'),
@@ -126,8 +126,8 @@ const WITH_DUPLICATION = {
   ],
 };
 
-test('looks for copies of the term changes across the project areas, once per duplication run', () => {
-  const checks = checksFor(LEVELS.TERM, { tools: WITH_DUPLICATION, commits: ['abc'] });
+test('looks for copies of the stage changes across the project areas, once per duplication run', () => {
+  const checks = checksFor(LEVELS.STAGE, { tools: WITH_DUPLICATION, commits: ['abc'] });
 
   assert.deepEqual(
     checks.map(({ name, args }) => [name, args]),
@@ -172,8 +172,8 @@ test('looks for copies of the term changes across the project areas, once per du
   );
 });
 
-test('leaves duplication to the term, because a single homework is too small to copy across', () => {
-  const checks = checksFor(LEVELS.HOMEWORK, { tools: WITH_DUPLICATION });
+test('leaves duplication to the stage, because a single spell is too small to copy across', () => {
+  const checks = checksFor(LEVELS.CHANGES, { tools: WITH_DUPLICATION });
 
   assert.equal(
     checks.some(({ name }) => name.startsWith('duplication')),
@@ -196,8 +196,8 @@ test('looks for dead code the branch added at the final level', () => {
   );
 });
 
-test('leaves dead code to the final level, because an export can find its user in a later homework', () => {
-  const checks = checksFor(LEVELS.TERM, { tools: WITH_DEAD_CODE, commits: ['abc'] });
+test('leaves dead code to the final level, because an export can find its user in a later spell', () => {
+  const checks = checksFor(LEVELS.STAGE, { tools: WITH_DEAD_CODE, commits: ['abc'] });
 
   assert.equal(
     checks.some(({ name }) => name === 'dead code'),
@@ -226,7 +226,7 @@ test('skips the story checks when no story file changed', () => {
 });
 
 test('skips the lint when no source file changed', () => {
-  const [lint] = checksFor(LEVELS.HOMEWORK, { files: ['README.md'] });
+  const [lint] = checksFor(LEVELS.CHANGES, { files: ['README.md'] });
 
   assert.equal(lint.skipReason, 'no changed source files');
 });

@@ -17,7 +17,7 @@ Sources, read 2026-12-27:
 ## Practices we take
 
 1. **No setting that repeats a default or changes nothing.** The model is `opus`, not `opus[1m]`; effort is set only when it differs from the default (see the settings note).
-2. **Model per agent by the kind of work** (C1, C3): work that designs or judges runs on Opus; work that follows a clear plan or checklist runs on Sonnet. The `model:` line of the agent file is the only place that names the model. It holds an alias: an `opus` agent runs on the Opus version of the session that starts it (https://code.claude.com/docs/en/sub-agents, read 2026-12-27).
+2. **Model per agent by the kind of work** (C1, C3): work that designs or judges runs on Opus; work that follows a clear plan or checklist runs on Sonnet; a small, clear fix that changes nothing the app does runs on Haiku. The `model:` line of the agent file is the only place that names the model. It holds an alias: an `opus` agent runs on the Opus version of the session that starts it (https://code.claude.com/docs/en/sub-agents, read 2026-12-27).
 3. **Interview pattern** (C3): ask until the spec can be written, write it to a file, then build from it in a fresh session. A source for the flow's interview skill.
 
 ## Practices we leave out

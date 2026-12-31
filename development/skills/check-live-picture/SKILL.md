@@ -1,15 +1,15 @@
 ---
 name: check-live-picture
-description: "Look at the running app in a real browser with playwright-cli and prove what unit tests cannot see: size, overlap, scrolling, focus, layouts, console errors. Use for a requirement with the proof browser, after a visible change, to see a visible bug, or when the user asks to check a screen. Not for stories, for lasting end-to-end tests (test-by-secret-map, do-homework), or for changing code."
+description: "Look at the running app in a real browser with playwright-cli and prove what unit tests cannot see: size, overlap, scrolling, focus, layouts, console errors. Use for a requirement with the proof browser, after a visible change, to see a visible bug, or when the user asks to check a screen. Not for stories, for lasting end-to-end tests (test-with-secret-map, cast-spell), or for changing code."
 ---
 
 # Look at the running app
 
-Runs in the main session, or in `student-frontend` for its own change. The check changes no code and no data.
+Runs in the main session, or in `wizard-frontend` for its own change. The check changes no code and no data.
 
 An agent cannot ask the user, and does not start the app. Where a step needs one of them, it stops the check, and returns each open point as Unknown with the reason.
 
-Give each check its own browser: add `-s=<name>` to every `playwright-cli` command below, with the homework id as the name, or `main` in the main session. Without a name, a second check takes over the browser of the first.
+Give each check its own browser: add `-s=<name>` to every `playwright-cli` command below, with the spell id as the name, or `main` in the main session. Without a name, a second check takes over the browser of the first.
 
 ## 1. Agree what to see
 

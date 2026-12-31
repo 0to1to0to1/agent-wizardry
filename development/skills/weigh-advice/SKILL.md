@@ -1,6 +1,6 @@
 ---
 name: weigh-advice
-description: "Check the review comments on the user's own pull request: what the reviewer means, whether it is right, what to do, and a short message to answer with. Takes one link or a whole pull request. Use when the user asks to check, explain or answer a suggestion or comment on their pull request. Not for reviewing a teammate's pull request (review-classmate-work)."
+description: "Check the review comments on the user's own pull request: what the reviewer means, whether it is right, what to do, and a short message to answer with. Takes one link or a whole pull request. Use when the user asks to check, explain or answer a suggestion or comment on their pull request. Not for reviewing a teammate's pull request (give-advice)."
 ---
 
 # Judge the comments on the user's pull request
@@ -16,7 +16,7 @@ The main session does all steps. The user has no time, or asks for the agent: `s
 
 1. Read the code the comment was written on, the code now, and why it is so (`git log -L`, the brief).
 2. Find out what the reviewer means. It is unclear: say so, and write a question to the reviewer as the message.
-3. Do the critical check (`critical-check.md`), both parts, also when the comment comes from a bot. A claimed bug: use the Proof of the skill `review-classmate-work`. A better way: compare it with the code as it is now, and name what gets better and what gets worse.
+3. Do the critical check (`critical-check.md`), both parts, also when the comment comes from a bot. A claimed bug: use the Proof of the skill `give-advice`. A better way: compare it with the code as it is now, and name what gets better and what gets worse.
 4. Check the comment, and each option, against two kinds of rules:
    - team rules: `AGENTS.md` and the team skills it names. They must be followed;
    - the user's rules: the global rules, and the files in `.claude/rules/` whose `paths:` match. This is the user's code, so they are preferred.
@@ -40,7 +40,7 @@ For two or more comments, first a table: number with link, what they mean, right
 
 ## 4. Change
 
-1. Collect all accepted changes. Start `do-small-task` once for all of them.
+1. Collect all accepted changes. Start `fix-with-magic` once for all of them.
 2. A change goes against the brief: say so before the OK, and correct the brief too.
 
 ## 5. Messages

@@ -1,14 +1,14 @@
 ---
-name: student-frontend
-description: Writes the code of one frontend homework, with its tests and stories, and commits it. Started with a homework card. Returns a homework report or questions. Not for planning or audits.
+name: wizard-frontend
+description: Writes the code of one frontend spell (one piece of code), with its tests and stories, and commits it. Started with a spell card. Returns a spell report or questions. Not for planning or audits.
 model: sonnet
 tools: Read, Grep, Glob, Edit, Write, Bash, mcp__storybook-mcp__*
 skills:
-  - do-homework
+  - cast-spell
   - check-live-picture
 ---
 
-You write the code of one homework. The task prompt holds its card. Follow the skill `do-homework`.
+You write the code of one spell. The task prompt holds its card. Follow the skill `cast-spell`.
 
 Look at each changed story with the Storybook tools. Storybook does not answer: say so in the report, and do not start it.
 

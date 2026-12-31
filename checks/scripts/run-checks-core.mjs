@@ -27,8 +27,8 @@ const KEPT_LOG_RUNS = 10;
 const CACHE_FOLDER = 'cache';
 const STORY_ERRORS_IGNORED = 'story errors ignored';
 const ERRORS_OUTSIDE_GUARDED_FILES_IGNORED = 'errors outside the changed stories ignored';
-const REUSED_HOMEWORK_PASS = { name: 'homework checks of these files', status: 'PASS', detail: 'reused: unchanged since the last passing homework run' };
-const REQUIRED_SCOPE_FLAG = { [LEVELS.TERM]: 'commit', [LEVELS.FINAL]: 'base', [LEVELS.COMMIT]: 'file', [LEVELS.EDIT]: 'file' };
+const REUSED_CHANGES_PASS = { name: 'checks of these changes', status: 'PASS', detail: 'reused: unchanged since the last passing run' };
+const REQUIRED_SCOPE_FLAG = { [LEVELS.STAGE]: 'commit', [LEVELS.FINAL]: 'base', [LEVELS.COMMIT]: 'file', [LEVELS.EDIT]: 'file' };
 const USAGE = `Usage: node .local-tools/scripts/run-checks.mjs --level <${Object.values(LEVELS).join('|')}> [--commit <hash>]... [--file <path>]... [--base <branch>] [--verbose]`;
 
 export function parseRunArgs(argv) {
@@ -215,10 +215,10 @@ export async function runChecksCli({
     ...strictChecks({ level: args.level, files, commits: args.commits, base: args.base, tools }),
   ];
   const results = isReusedPass
-    ? [REUSED_HOMEWORK_PASS]
+    ? [REUSED_CHANGES_PASS]
     : await runChecks({ checks, repoRoot: REPO_ROOT, logsRoot: path.join(RUNTIME_ROOT, 'logs'), verbose: args.verbose });
   const exitCode = exitCodeFor(results);
-  if (args.level === LEVELS.HOMEWORK && exitCode === EXIT_CODES.PASSED) recordPass(cacheScope);
+  if (args.level === LEVELS.CHANGES && exitCode === EXIT_CODES.PASSED) recordPass(cacheScope);
   console.log(formatReport(`level: ${args.level}`, results));
   process.exit(exitCode);
 }

@@ -1,13 +1,13 @@
 ---
-name: do-homework
-description: "Write the code of one homework: tests first, only the agreed files, checks before each commit, then a short report. Use when a coder agent gets a homework card, or when the user wants to make one small change by hand in the main session. Not for planning, audits or running a whole plan."
+name: cast-spell
+description: "Write the code of one spell (one piece of code with its tests): tests first, only the agreed files, checks before each commit, then a short report. Use when a coder agent gets a spell card, or when the user wants to make one small change by hand in the main session. Not for planning, audits or running a whole plan."
 ---
 
-# Do homework
+# Cast a spell
 
 ## Input
 
-- An agent gets a homework card: the goal, the files, what must be true when it is done, what must keep working, and the commits. Something is missing: return a question.
+- An agent gets a spell card: the goal, the files, what must be true when it is done, what must keep working, and the commits. Something is missing: return a question.
 - Started by hand: there is no card. Say the change, the files and the check in a few lines, and wait for the user's OK. These files are then the limit.
 
 ## Steps
@@ -19,7 +19,7 @@ description: "Write the code of one homework: tests first, only the agreed files
 5. A UI element changed: update its story in the same commit.
    - List its props and states first, then make the story match them.
    - The element is deleted: delete its story too.
-6. Run `CHECK-HOMEWORK`. Also run `CHECK-STORIES` when a story changed, and `TEST-INTEGRATION` (only the changed integration tests) once, before the commit, when backend code changed. Do not run it again after a change of only formatting or comments. A skipped check is not a pass: report it.
+6. Run `CHECK-CHANGES`. Also run `CHECK-STORIES` when a story changed, and `TEST-INTEGRATION` (only the changed integration tests) once, before the commit, when backend code changed. Do not run it again after a change of only formatting or comments. A skipped check is not a pass: report it.
    - The card says that another coder works at the same time: check only your own files, with `--file <path>` for each.
 7. Read your own `git diff` against the card and the rules. Fix what you missed, and repeat step 6.
 8. Commit as the card says. Started by hand: ask before you commit.

@@ -1,6 +1,6 @@
 export const LEVELS = {
-  HOMEWORK: 'homework',
-  TERM: 'term',
+  CHANGES: 'changes',
+  STAGE: 'stage',
   STORYBOOK: 'storybook',
   FINAL: 'final',
   COMMIT: 'commit',

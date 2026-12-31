@@ -6,23 +6,23 @@ The files, ids and reports of a task. Skills name a part of this file and never 
 
 | Word | Meaning |
 |---|---|
-| year | one big task with a brief and a plan, never a calendar year |
-| term | a part of a year that gives one result; ids `M1`, `M2` |
-| homework | one piece of code by one coder, described by its card; ids `M1.1`, `M1.2` |
-| small task | one fix or change without a plan; it has a homework card, but no year |
+| challenge | one big task with a brief and a plan, never a calendar year |
+| stage | a part of a challenge that gives one result; ids `M1`, `M2` |
+| spell | one piece of code by one coder, described by its card; ids `M1.1`, `M1.2` |
+| small fix | one fix or change without a plan; it has a spell card, but no challenge |
 
 ## Files
 
-A year has one folder, `ai_tools/tasks/<task>/`. `<task>` is the branch name with `/` replaced by `-`.
-A small task has no files: its card and its report are in the chat. Both kinds of work use the two lists of the project (Lists, below).
+A challenge has one folder, `ai_tools/tasks/<task>/`. `<task>` is the branch name with `/` replaced by `-`.
+A small fix has no files: its card and its report are in the chat. Both kinds of work use the two lists of the project (Lists, below).
 
 | File | Holds |
 |---|---|
 | `brief.md` | what to build and why |
-| `plan.md` | how to build it, and the terms and homeworks in order |
+| `plan.md` | how to build it, and the stages and spells in order |
 | `cases.md` | what the test agent checks at the end, written from the brief only |
 | `status.md` | where the work is, the ideas, what was missed, and the numbers |
-| `reports/<term id>.md`, `reports/final.md` | the reports, as shown to the user |
+| `reports/<stage id>.md`, `reports/final.md` | the reports, as shown to the user |
 
 ## Ids
 
@@ -39,7 +39,7 @@ An id never changes and is never used again. Each `R`, `K`, `E` and `D` has a sh
 | `D1` | a decision |
 | `I1` | an idea for an improvement |
 | `X1` | something the brief, the plan, a card or a coder missed |
-| `M1`, `M1.2` | a term; homework 2 of term 1 |
+| `M1`, `M1.2` | a stage; spell 2 of stage 1 |
 
 ## Status
 
@@ -47,25 +47,25 @@ An id never changes and is never used again. Each `R`, `K`, `E` and `D` has a sh
 # Status: <task>
 | Id | Status | Start | Began | Ended | Note |
 |---|---|---|---|---|---|
-| Year | in progress | | <YYYY-MM-DD HH:MM> | | |
+| Challenge | in progress | | <YYYY-MM-DD HH:MM> | | |
 | M1 | todo, in progress, done or blocked | <commit> | <YYYY-MM-DD HH:MM> | <YYYY-MM-DD HH:MM> | <why blocked> |
 
 ## Ideas
-- I1. <what>. Where: <file:symbol>. Gives: <gain>. Found in: <brief or homework>. Decision: open | first | in this task | backlog | dropped
+- I1. <what>. Where: <file:symbol>. Gives: <gain>. Found in: <brief or spell>. Decision: open | first | in this task | backlog | dropped
 
 ## Missed
-- X1. <what was missed>. Found in: <homework, check or audit>. Should be caught in: brief | plan | card | coder | could not be known. Cost: <fix run, new homework, corrected card or restart>
+- X1. <what was missed>. Found in: <spell, check or audit>. Should be caught in: brief | plan | card | coder | could not be known. Cost: <fix run, new spell, corrected card or restart>
 
 ## Numbers
-<written only by year-stats.mjs>
+<written only by challenge-stats.mjs>
 ```
 
-1. `Start` is the last commit before the term or homework began. Only the term and the homework in progress have one. No other commit hash is saved, because a rename, squash or rebase changes it.
+1. `Start` is the last commit before the stage or spell began. Only the stage and the spell in progress have one. No other commit hash is saved, because a rename, squash or rebase changes it.
 2. A `Start` that is no longer in the branch: ask the user for the right commit.
-3. Every idea goes into the list when it is found. Ask about it at once only if it must come first or changes a requirement. Ask about all others together, at the end of the year.
-4. `Began` is written with the status `in progress`, and `Ended` with `done`. Take the time from the command `date "+%F %H:%M"`, because a guessed time makes the numbers wrong. A blocked or restarted homework keeps its first `Began`, so the lost time stays visible.
-5. The year begins when the build starts and ends with the final report. The brief and the plan are not in this time.
-6. A miss gets its line when the work is corrected: a fix run, a corrected card, an added homework, a changed requirement, or a true finding of an audit or a test. A small correction, such as a renamed file, is not a miss.
+3. Every idea goes into the list when it is found. Ask about it at once only if it must come first or changes a requirement. Ask about all others together, at the end of the challenge.
+4. `Began` is written with the status `in progress`, and `Ended` with `done`. Take the time from the command `date "+%F %H:%M"`, because a guessed time makes the numbers wrong. A blocked or restarted spell keeps its first `Began`, so the lost time stays visible.
+5. The challenge begins when the build starts and ends with the final report. The brief and the plan are not in this time.
+6. A miss gets its line when the work is corrected: a fix run, a corrected card, an added spell, a changed requirement, or a true finding of an audit or a test. A small correction, such as a renamed file, is not a miss.
 
 ## Lists
 
@@ -81,7 +81,7 @@ Two files in `ai_tools/library/` hold what outlives a task. Create a file with i
 3. An id is never used again, also after its entry is deleted.
 4. An exception is one row. The rule is quoted, a long one by its first sentence. "Fix when" is a moment ("when the file is split"), "never", or "not decided". Status: `open` (the code breaks the rule), `handled` (the code follows it again) or `dropped` (the user took the OK back).
 5. A backlog entry whose fix is done is deleted with the report of the task that fixed it. Git keeps the text.
-6. The user asks for the backlog: show a table, the highest level first. The user takes an entry: first check that it is still true, because the code may have changed. Then start `do-small-task`, or `write-brief` for bigger work.
+6. The user asks for the backlog: show a table, the highest level first. The user takes an entry: first check that it is still true, because the code may have changed. Then start `fix-with-magic`, or `write-brief` for bigger work.
 
 ```
 | Id | Rule | Where | Why approved | Task | Fix when | Status |
@@ -110,9 +110,9 @@ Next id: B-<n>
 3. Use simple words first; file names and code names after them.
 4. Each choice under Decided without you names the rule or fact behind it, and how to undo it.
 
-### Homework report
+### Spell report
 
-In the chat, after each homework.
+In the chat, after each spell.
 
 1. Works now: one or two sentences.
 2. Changes: each part with what, why and how it helps. Behaviour as "was" and "now". Then the interfaces and tests that were added, changed or removed.
@@ -120,27 +120,27 @@ In the chat, after each homework.
 4. Found on the way: bugs, and ideas with their id.
 5. Decided without you.
 6. Needs you: questions with lettered options.
-7. Next: the next homework.
+7. Next: the next spell.
 
-### Term report
+### Stage report
 
-In the chat and in `reports/`, after each term.
+In the chat and in `reports/`, after each stage.
 
 1. Summary
 2. Requirements: each one in full, and if it is done
 3. How it works now: a small diagram
 4. Commits: subjects
-5. Changes: as in the homework report, for the whole term
+5. Changes: as in the spell report, for the whole stage
 6. Found on the way
 7. Decided by you
 8. Decided without you
 9. How to check by hand
 10. Needs you
 11. Look at first: the most important places, with file and line
-12. Next term
+12. Next stage
 13. Comments added: each new code comment, and why it is needed
 
-A small task ends with this report, only in the chat, plus the result of its audit.
+A small fix ends with this report, only in the chat, plus the result of its audit.
 
 ### How to check by hand
 
@@ -154,9 +154,9 @@ Test each link before you show it. If a program is not running, give the command
 
 ### Final report
 
-In the chat and in `reports/`, at the end of a year.
+In the chat and in `reports/`, at the end of a challenge.
 
-1. Summary. Its last lines are the numbers: homeworks planned and built, fix runs, time from start to end, working time, tokens, and the homework that cost the most
+1. Summary. Its last lines are the numbers: spells planned and built, fix runs, time from start to end, working time, tokens, and the spell that cost the most
 2. Requirements: each one with its proof (test and result)
 3. Must keep working: each one with its proof
 4. How it works now: a diagram

@@ -73,7 +73,7 @@ beforeEach(() => {
   base = git('rev-parse', 'HEAD');
   write('web/src/price.ts', 'export const a = 1;\nexport const b = 2;\n');
   write('web/src/price.test.ts', 'test();\n');
-  commitAll('term');
+  commitAll('stage');
 });
 
 afterEach(() => {
@@ -81,7 +81,7 @@ afterEach(() => {
   rmSync(repo, { recursive: true, force: true });
 });
 
-test('refuses to run while a file the term changed has uncommitted changes, because the run overwrites it in place', () => {
+test('refuses to run while a file the stage changed has uncommitted changes, because the run overwrites it in place', () => {
   write('web/src/price.ts', 'export const a = 3;\n');
 
   const { exitCode, text } = mutate(fakeStryker({}));
@@ -116,7 +116,7 @@ test('reports an error with the log path when the run writes no report', () => {
   assert.deepEqual({ exitCode, logNamed: /web: ERROR -> .*web\.log/.test(text) }, { exitCode: EXIT_CODES.FAILED, logNamed: true });
 });
 
-test('reports not verified when the term changed no source that can be mutated', () => {
+test('reports not verified when the stage changed no source that can be mutated', () => {
   write('web/src/price.test.ts', 'test(2);\n');
   commitAll('tests only');
   base = git('rev-parse', 'HEAD~1');

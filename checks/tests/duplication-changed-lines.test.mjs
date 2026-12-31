@@ -66,7 +66,7 @@ test('scans only the files the pattern matches, so tests and production code can
   assert.equal(result.status, EXIT_OK, result.stdout);
 });
 
-test('scans the existing folders when a scope folder does not exist yet, because a scope may name a folder that a later term creates', () => {
+test('scans the existing folders when a scope folder does not exist yet, because a scope may name a folder that a later stage creates', () => {
   writeRepoFile('src/copy.ts', functionNamed('copy'));
 
   const result = spawnSync('node', [SCRIPT_PATH, '--path', 'src', '--path', 'missing', 'src/copy.ts'], { cwd: repo, encoding: 'utf-8' });

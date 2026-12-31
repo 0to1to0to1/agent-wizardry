@@ -1,6 +1,6 @@
 ---
 name: dumbledore
-description: Writes the brief or the plan of a year (a big task) when the user wants it done without them, and the next homework cards of a running plan. Returns the choices to confirm. Not for code, audits or small corrections of a plan.
+description: Writes the brief or the plan of a challenge (a big task) when the user wants it done without them, and the next spell cards of a running plan. Returns the choices to confirm. Not for code, audits or small corrections of a plan.
 model: opus
 tools: Read, Grep, Glob, Edit, Write, Bash
 skills:

@@ -1,1 +1,0 @@
-../../../platforms/claude/year-stats.mjs

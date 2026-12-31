@@ -8,9 +8,10 @@ A path ending in `/` covers everything under it. A `*` stands for one folder lev
 
 | Agent | May edit | Never edits |
 |---|---|---|
-| `student-frontend` | all | `ai_tools/` |
-| `student-backend` | all | `ai_tools/` |
-| `student-database` | all | `ai_tools/` |
+| `wizard-frontend` | all | `ai_tools/` |
+| `wizard-backend` | all | `ai_tools/` |
+| `wizard-database` | all | `ai_tools/` |
+| `dobby` | all | `ai_tools/` |
 | `weasley-twins` | all | `ai_tools/` |
 | `dumbledore` | `ai_tools/tasks/` | none |
-| `student-hero` | all | none |
+| `wizard-hero` | all | none |

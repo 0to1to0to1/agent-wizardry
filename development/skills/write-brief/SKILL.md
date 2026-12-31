@@ -1,6 +1,6 @@
 ---
 name: write-brief
-description: "Turn a ticket, a bug or an idea into a brief: read the code, ask the user until nothing is assumed, and write what must be true when the task is done. Use when the user gives a new task that needs a plan. Not for small fixes (do-small-task), planning or code."
+description: "Turn a ticket, a bug or an idea into a brief: read the code, ask the user until nothing is assumed, and write what must be true when the task is done. Use when the user gives a new task that needs a plan. Not for small fixes (fix-with-magic), planning or code."
 ---
 
 # Write brief
@@ -14,7 +14,7 @@ The main session does the work. When the user asks to run it in an agent, do ste
 1. Get the text: from the chat, from a public link, or with `gh issue view`. No access: ask the user to paste it.
 2. The task is named after the branch. On the base branch, ask for a name.
 3. The task folder already has a brief: say so, and ask if you continue it. Another session may be working on it.
-4. Say the goal in one sentence, and wait for the user to confirm it. The task is small and needs no plan: offer `do-small-task`.
+4. Say the goal in one sentence, and wait for the user to confirm it. The task is small and needs no plan: offer `fix-with-magic`.
 5. A bug that a user sees in the app: before you read the code, repeat the user's steps in the running app, from the first click, with `check-live-picture`. Another problem on the way, such as a page that does not open, is a question: include it or not. The app cannot run, or the bug does not show: tell the user, and write it in the brief as not checked.
 
 ## 2. Read the code

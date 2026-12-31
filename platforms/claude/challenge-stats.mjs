@@ -8,7 +8,7 @@ const DEFAULT_LOGS = path.join(os.homedir(), '.claude/projects');
 const SESSION_LOGS = '*/*.jsonl';
 const AGENT_LOGS = '*/*/subagents/**/*.jsonl';
 const BRANCH_IN_LOG = /"gitBranch":"([^"]+)"/g;
-const HOMEWORK_ID = /\bM\d+\.\d+\b/;
+const SPELL_ID = /\bM\d+\.\d+\b/;
 const NUMBERS_SECTION = /^## Numbers\n[\s\S]*?(?=\n*^## |\n*(?![\s\S]))/m;
 const TABLE_ROW = /^\|(.*)\|\s*$/;
 const HEADER = `| Work | Model | Start to end, min | Working time, min | Tokens written, k | Tokens from cache, k |
@@ -19,9 +19,9 @@ const MS_PER_MINUTE = 60_000;
 const TOKENS_PER_K = 1000;
 const EXIT_FAILED = 1;
 const EXIT_USAGE = 64;
-const USAGE = `usage: year-stats.mjs <task folder>/status.md [--logs <folder>]
+const USAGE = `usage: challenge-stats.mjs <task folder>/status.md [--logs <folder>]
 
-Writes the time and the tokens of a year into the section Numbers of its status.md.
+Writes the time and the tokens of a challenge into the section Numbers of its status.md.
 It reads the session logs of Claude Code. The name of the task folder is the branch, with / replaced by -.
 A saved number is never replaced by a smaller one, because Claude Code deletes old logs.`;
 
@@ -78,19 +78,19 @@ function agentWork(logs, task) {
     if (records.length === 0 || !existsSync(metaFile)) return [];
     const title = JSON.parse(readFileSync(metaFile, 'utf-8')).description.replaceAll('|', '/').trim();
 
-    return [{ work: title.match(HOMEWORK_ID)?.[0] ?? title, began: timeOf(records[0]), working: workingMinutes(records), answers: answersOf(records, file) }];
+    return [{ work: title.match(SPELL_ID)?.[0] ?? title, began: timeOf(records[0]), working: workingMinutes(records), answers: answersOf(records, file) }];
   });
 }
 
-function sessionWork(logs, task, homeworks) {
-  const homeworksAt = (time) => homeworks.filter(({ began, ended }) => began <= time && time < (ended || Infinity)).map(({ id }) => id);
+function sessionWork(logs, task, spells) {
+  const spellsAt = (time) => spells.filter(({ began, ended }) => began <= time && time < (ended || Infinity)).map(({ id }) => id);
 
   return globSync(SESSION_LOGS, { cwd: logs }).flatMap((name) => {
     const file = path.join(logs, name);
     const records = readLog(file, task).filter(({ gitBranch }) => taskOf(gitBranch) === task);
 
     return answersOf(records, file).map((answer) => ({
-      work: `Main session, ${homeworksAt(answer.time).join(' + ') || 'other'}`,
+      work: `Main session, ${spellsAt(answer.time).join(' + ') || 'other'}`,
       began: answer.time,
       answers: [answer],
     }));
@@ -184,8 +184,8 @@ function updateNumbers(statusFile, logs) {
   const task = path.basename(path.dirname(path.resolve(statusFile)));
   const statusText = readFileSync(statusFile, 'utf-8');
   const times = readTimes(statusText);
-  const homeworks = times.filter(({ id, began }) => HOMEWORK_ID.test(id) && began);
-  const runs = [...agentWork(logs, task), ...sessionWork(logs, task, homeworks)];
+  const spells = times.filter(({ id, began }) => SPELL_ID.test(id) && began);
+  const runs = [...agentWork(logs, task), ...sessionWork(logs, task, spells)];
   if (runs.length === 0) throw new Error(`No log in ${logs} belongs to the task ${task}`);
 
   const section = toSection(buildRows({ times, runs, savedRows: readSavedRows(statusText) }));
@@ -202,6 +202,6 @@ if (positionals.length !== 1) {
 try {
   console.log(updateNumbers(positionals[0], values.logs));
 } catch (error) {
-  console.error(`year-stats: ${error.message}`);
+  console.error(`challenge-stats: ${error.message}`);
   process.exit(EXIT_FAILED);
 }

@@ -22,7 +22,7 @@ beforeEach(() => {
 
 afterEach(() => rmSync(repoRoot, { recursive: true, force: true }));
 
-test('covers files that are unchanged since the last passing homework run, so the commit gate does not repeat it', () => {
+test('covers files that are unchanged since the last passing run, so the commit gate does not repeat it', () => {
   recordPass({ files: ['a.ts', 'b.ts'], repoRoot, runtimeRoot });
 
   assert.equal(isCoveredByLastPass({ files: ['a.ts'], repoRoot, runtimeRoot }), true);

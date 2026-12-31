@@ -1,0 +1,1 @@
+../../../platforms/claude/challenge-stats.mjs

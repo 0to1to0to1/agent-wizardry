@@ -1,6 +1,6 @@
 ---
 name: make-plan
-description: "Turn an agreed brief into a plan: read the code, settle how to build it with the user, and split the work into terms (parts of the task) and homework cards (one piece of code each). Also changes a plan while it is being built. Use after write-brief, or when a running plan needs new cards or a correction. Not for a task without a brief, small fixes (do-small-task) or code."
+description: "Turn an agreed brief into a plan: read the code, settle how to build it with the user, and split the work into stages (parts of the task) and spell cards (one piece of code each). Also changes a plan while it is being built. Use after write-brief, or when a running plan needs new cards or a correction. Not for a task without a brief, small fixes (fix-with-magic) or code."
 ---
 
 # Make plan
@@ -22,32 +22,32 @@ The main session does the work. When the user asks to run it in an agent, start 
 
 ## 3. Split the work
 
-1. List all terms, each with its goal and what it covers. Together they cover every requirement, edge case and kept behaviour of the brief.
+1. List all stages, each with its goal and what it covers. Together they cover every requirement, edge case and kept behaviour of the brief.
 2. Order: what others need comes first, such as contracts, table changes and a refactor that makes the work easier. New UI is built early with its stories, because the user decides on the look before the rest depends on it.
-3. Write the cards. Up to 4 terms: all of them. More than 4: the first 3, because a card written far ahead gets old. A term that depends on something only the build can show stays without cards, and says why.
+3. Write the cards. Up to 4 stages: all of them. More than 4: the first 3, because a card written far ahead gets old. A stage that depends on something only the build can show stays without cards, and says why.
 4. An end-to-end test is not in a card: `weasley-twins` writes it at the end of the build.
-5. A homework is one complete step for one coder, with 1 to 3 commits. Do not make it too small: each homework is a handover. More than about two results under Done when: split it.
+5. A spell is one complete step for one coder, with 1 to 3 commits. Do not make it too small: each spell is a handover. More than about two results under Done when: split it.
 6. A screen under Must keep working without a test gets one small test in a card: it opens for this case.
 
 ## 4. Check
 
-1. Start `snape` with the checklist `plan`, the paths of the brief and the plan, and the terms that have new cards.
+1. Start `snape` with the checklist `plan`, the paths of the brief and the plan, and the stages that have new cards.
 2. Correct the plan. A finding of level 4 or 5: check again with a new agent.
 3. Round 3 still finds one: show it to the user, who decides between another round and a different way.
 
 ## 5. Agree
 
 1. No decision is left "not confirmed".
-2. Show how it will work, the decisions, what is new and why, the table changes, the terms with their homework titles, and the path of the plan.
+2. Show how it will work, the decisions, what is new and why, the table changes, the stages with their spell titles, and the path of the plan.
 3. The user agrees: commit the task folder in the repository behind `ai_tools`. Say that the build starts in a new session. Then stop.
 
 ## While the plan is being built
 
 The main session makes these changes, and commits the task folder after each.
 
-- **Next cards.** Terms without cards are left, and the term before the last one with cards starts: start `dumbledore` in the background to write the cards of the next 3, with the paths of the brief and the plan. Then do step 4 for them, show them to the user, and go on without waiting. Wait only for a real choice, a changed requirement, a table change or a change in the list of terms.
-- **Before a term starts**, compare its cards with the code. Correct a small difference, such as a renamed file, without asking.
-- **A homework that has not started**: correct its card. A homework that has started or is done keeps its card: add a new homework, or a new term when the term is done. Exception: a restart (`start-year`, Restart) corrects the card.
+- **Next cards.** Stages without cards are left, and the stage before the last one with cards starts: start `dumbledore` in the background to write the cards of the next 3, with the paths of the brief and the plan. Then do step 4 for them, show them to the user, and go on without waiting. Wait only for a real choice, a changed requirement, a table change or a change in the list of stages.
+- **Before a stage starts**, compare its cards with the code. Correct a small difference, such as a renamed file, without asking.
+- **A spell that has not started**: correct its card. A spell that has started or is done keeps its card: add a new spell, or a new stage when the stage is done. Exception: a restart (`start-challenge`, Restart) corrects the card.
 - **A wrong requirement**: the brief changes first, and the user agrees. The old id stays, marked "Dropped", with the reason.
 
 ## The plan
@@ -73,7 +73,7 @@ Branch: <branch>, from <base branch>
 - <runs before or after the new app version starts>
 ## Decisions
 - D4. <short title>. <decision>. Why: <reason>. Not chosen: <option, and why>
-## Terms
+## Stages
 ### M1. <title>
 Goal: <one sentence>
 Covers:
@@ -89,8 +89,8 @@ Steps say what to do in words, never in code. The coder gets the card with the f
 
 ```
 #### M1.1. <what will work>
-Coder: <student-frontend, student-backend or student-database>
-At the same time as: <homework in another project that needs nothing from this one>
+Coder: <wizard-frontend, wizard-backend or wizard-database>
+At the same time as: <spell in another project that needs nothing from this one>
 Why: <the problem behind it>
 For:
 - R1 <title>

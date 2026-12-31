@@ -5,8 +5,8 @@ import { isSourceFile } from './repository-checks.mjs';
 import { isInsideFolders } from './scope-globs.mjs';
 import { isStoryFile } from './story-files.mjs';
 
-const LINT_LEVELS = new Set([LEVELS.HOMEWORK, LEVELS.COMMIT, LEVELS.EDIT]);
-const TYPECHECK_LEVELS = new Set([LEVELS.HOMEWORK, LEVELS.COMMIT, LEVELS.TERM]);
+const LINT_LEVELS = new Set([LEVELS.CHANGES, LEVELS.COMMIT, LEVELS.EDIT]);
+const TYPECHECK_LEVELS = new Set([LEVELS.CHANGES, LEVELS.COMMIT, LEVELS.STAGE]);
 const LINT_NAME = 'lint (your rules)';
 const BOUNDARIES_NAME = 'boundaries';
 const BOUNDARIES_CACHE = 'boundaries';
@@ -101,7 +101,7 @@ export function strictChecks({ level, files, commits, base, tools }) {
   const lint = LINT_LEVELS.has(level) ? [lintCheck({ sources, commits, tools })] : [];
   const typechecks = TYPECHECK_LEVELS.has(level) ? typecheckChecks({ sources, commits, tools }) : [];
   const boundaries = TYPECHECK_LEVELS.has(level) ? boundariesCheck({ sources, commits, tools }) : [];
-  const duplication = level === LEVELS.TERM ? duplicationChecks({ sources, commits, tools }) : [];
+  const duplication = level === LEVELS.STAGE ? duplicationChecks({ sources, commits, tools }) : [];
   const deadCode = level === LEVELS.FINAL ? deadCodeCheck({ sources, base, tools }) : [];
 
   return [...lint, ...typechecks, ...boundaries, ...duplication, ...deadCode];

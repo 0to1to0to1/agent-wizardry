@@ -29,9 +29,9 @@ const waitForFile = (file) =>
 const writeFile = (file) => `require('node:fs').writeFileSync(${JSON.stringify(file)}, 'x')`;
 
 test('reads the level and every repeated commit flag', () => {
-  const args = parseRunArgs(['--level', 'term', '--commit', 'aaa', '--commit', 'bbb']);
+  const args = parseRunArgs(['--level', 'stage', '--commit', 'aaa', '--commit', 'bbb']);
 
-  assert.deepEqual(args, { level: 'term', commits: ['aaa', 'bbb'], files: [], base: undefined, verbose: false });
+  assert.deepEqual(args, { level: 'stage', commits: ['aaa', 'bbb'], files: [], base: undefined, verbose: false });
 });
 
 test('rejects an unknown level', () => {
@@ -42,8 +42,8 @@ test('rejects the final level without a base, because there is no default branch
   assert.throws(() => parseRunArgs(['--level', 'final']), /final needs --base/);
 });
 
-test('rejects the term level without a commit, because it must check committed work', () => {
-  assert.throws(() => parseRunArgs(['--level', 'term']), /term needs --commit/);
+test('rejects the stage level without a commit, because it must check committed work', () => {
+  assert.throws(() => parseRunArgs(['--level', 'stage']), /stage needs --commit/);
 });
 
 test('marks a check that exits with 0 as passed and one that exits otherwise as failed', async () => {
@@ -63,7 +63,7 @@ test('passes a failed typecheck whose only errors are in story files', async () 
   assert.deepEqual([result.status, result.detail], ['PASS', 'story errors ignored']);
 });
 
-test('passes a failed typecheck whose errors are all outside the files it must guard, because old broken files must not block a story homework', async () => {
+test('passes a failed typecheck whose errors are all outside the files it must guard, because old broken files must not block a story spell', async () => {
   const otherStoryError = 'console.log("libs/ui/Card.stories.tsx(1,1): error TS2322: wrong type."); process.exit(1)';
 
   const [result] = await run([nodeCheck('typecheck', otherStoryError, { failOnlyOnErrorsIn: ['libs/ui/Button.stories.tsx'] })]);
@@ -117,12 +117,12 @@ test('prints one line per check in the report format', () => {
     { name: 'related tests', status: 'SKIP', detail: 'no changed source files' },
   ];
 
-  const report = formatReport('level: homework', results, '2026-10-13 14:20');
+  const report = formatReport('level: changes', results, '2026-10-13 14:20');
 
   assert.equal(
     report,
     [
-      'Checks (level: homework, 2026-10-13 14:20)',
+      'Checks (level: changes, 2026-10-13 14:20)',
       'PASS  Biome',
       'FAIL  typecheck web  -> logs/run/02-typecheck-web.log',
       'SKIP  related tests: no changed source files',

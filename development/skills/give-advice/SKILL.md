@@ -1,5 +1,5 @@
 ---
-name: review-classmate-work
+name: give-advice
 description: "Review a teammate's pull request: what it is about and where to start reading, whether it works, proven bugs, security, team rules and the user's own rules apart, and improvements with a real gain. Use when the user asks to review, check or investigate someone else's pull request, also again after new commits. Not for comments on the user's own pull request or for our own unmerged work."
 ---
 

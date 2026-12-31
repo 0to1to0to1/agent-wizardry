@@ -20,8 +20,8 @@ function checksFor(level, overrides = {}) {
 
 const namesOf = (checks) => checks.map(({ name }) => name);
 
-test('the homework level auto-fixes first, then checks the fixed files', () => {
-  const checks = checksFor(LEVELS.HOMEWORK);
+test('the changes level auto-fixes first, then checks the fixed files', () => {
+  const checks = checksFor(LEVELS.CHANGES);
 
   assert.deepEqual(namesOf(checks), ['auto-fix Biome', 'Biome', 'typecheck web', 'related tests']);
 });
@@ -32,8 +32,8 @@ test('the edit level only formats and lints the edited file, so it is fast enoug
   assert.deepEqual(namesOf(checks), ['auto-fix Biome', 'Biome']);
 });
 
-test('the term level runs only the typecheck and the related tests', () => {
-  const checks = checksFor(LEVELS.TERM);
+test('the stage level runs only the typecheck and the related tests', () => {
+  const checks = checksFor(LEVELS.STAGE);
 
   assert.deepEqual(namesOf(checks), ['typecheck web', 'related tests']);
 });
@@ -58,8 +58,8 @@ test('the storybook level typechecks the projects of the changed stories, failin
   );
 });
 
-test('ignores type errors in story files, because stories are updated only in the Storybook term', () => {
-  const typechecks = [...checksFor(LEVELS.TERM), ...checksFor(LEVELS.FINAL)].filter(({ name }) => name.includes('typecheck'));
+test('ignores type errors in story files, because stories are updated only in the Storybook stage', () => {
+  const typechecks = [...checksFor(LEVELS.STAGE), ...checksFor(LEVELS.FINAL)].filter(({ name }) => name.includes('typecheck'));
 
   assert.deepEqual(
     typechecks.map(({ ignoreStoryErrors }) => ignoreStoryErrors),
@@ -68,13 +68,13 @@ test('ignores type errors in story files, because stories are updated only in th
 });
 
 test('runs the related tests with the test command the project gives', () => {
-  const [, relatedTests] = checksFor(LEVELS.TERM);
+  const [, relatedTests] = checksFor(LEVELS.STAGE);
 
   assert.deepEqual([relatedTests.command, relatedTests.args], ['project-jest', ['--config', 'local.config.ts', ...SOURCE_FILES]]);
 });
 
 test('skips the typecheck when no Nx project owns the files', () => {
-  const [typecheck] = checksFor(LEVELS.TERM, { projectsOf: () => [] });
+  const [typecheck] = checksFor(LEVELS.STAGE, { projectsOf: () => [] });
 
   assert.equal(typecheck.skipReason, 'no Nx project touched');
 });
@@ -88,14 +88,14 @@ test('skips every file check when no source file changed', () => {
   );
 });
 
-test('the commit level runs the homework checks without the auto-fix, because the commit gate never writes files', () => {
+test('the commit level runs the checks of the changes level without the auto-fix, because the commit gate never writes files', () => {
   const checks = checksFor(LEVELS.COMMIT);
 
   assert.deepEqual(namesOf(checks), ['Biome', 'typecheck web', 'related tests']);
 });
 
 test('marks the auto-fix as writing files, so it runs before the checks that read them', () => {
-  const checks = checksFor(LEVELS.HOMEWORK);
+  const checks = checksFor(LEVELS.CHANGES);
 
   assert.deepEqual(
     checks.map(({ name, writesFiles = false }) => [name, writesFiles]),
@@ -121,14 +121,14 @@ const scopeOfRelatedTests = (level) => {
   return scopes;
 };
 
-test('runs only the tests that import a changed file directly before each commit, because the homework and the commit gate run once per commit', () => {
-  const scopes = [LEVELS.HOMEWORK, LEVELS.COMMIT].flatMap(scopeOfRelatedTests);
+test('runs only the tests that import a changed file directly before each commit, because the spell and the commit gate run once per commit', () => {
+  const scopes = [LEVELS.CHANGES, LEVELS.COMMIT].flatMap(scopeOfRelatedTests);
 
   assert.deepEqual(scopes, [RELATED_TEST_SCOPES.DIRECT, RELATED_TEST_SCOPES.DIRECT]);
 });
 
-test('runs every test that reaches a changed file at the term level, because it runs once for all the commits of a term', () => {
-  const scopes = scopeOfRelatedTests(LEVELS.TERM);
+test('runs every test that reaches a changed file at the stage level, because it runs once for all the commits of a stage', () => {
+  const scopes = scopeOfRelatedTests(LEVELS.STAGE);
 
   assert.deepEqual(scopes, [RELATED_TEST_SCOPES.REACHING]);
 });

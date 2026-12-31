@@ -1,11 +1,11 @@
 ---
 name: cross-forbidden-forest
-description: "Build a database change: migration, model, relations, indexes and seed, and test the migration on a temporary database. Use in a database homework, or when the user wants a table change by hand. Not for service code or planning."
+description: "Build a database change: migration, model, relations, indexes and seed, and test the migration on a temporary database. Use in a database spell, or when the user wants a table change by hand. Not for service code or planning."
 ---
 
 # Build a database change
 
-The data part of a homework. `do-homework` holds the rest: files, checks, commits and the report.
+The data part of a spell. `cast-spell` holds the rest: files, checks, commits and the report.
 
 1. Take the table changes from the card, or from the Data section of the plan that comes with it. Started by hand: agree them with the user first. They name:
    - each table and column, with its type and if it may be empty;

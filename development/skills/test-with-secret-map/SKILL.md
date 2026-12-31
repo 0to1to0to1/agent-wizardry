@@ -1,13 +1,13 @@
 ---
-name: test-by-secret-map
-description: "Test a year (a big task with a plan) from its brief only, without knowing the code: write the cases as Given / When / Then while the build runs, then turn them into end-to-end tests at the end and run them in the app. Use when start-year starts the test agent for one of these two parts. Not for unit or integration tests, for a look at a screen (check-live-picture), or for a small task."
+name: test-with-secret-map
+description: "Test a challenge (a big task with a plan) from its brief only, without knowing the code: write the cases as Given / When / Then while the build runs, then turn them into end-to-end tests at the end and run them in the app. Use when start-challenge starts the test agent for one of these two parts. Not for unit or integration tests, for a look at a screen (check-live-picture), or for a small fix without a plan."
 ---
 
 # Test from the brief only
 
 A check by someone who never saw the code. The coder's own tests can repeat a misunderstanding of the coder; these cases cannot.
 
-Never read the code of the app, the plan, the homework reports or the diff, in both parts. When you know how it is built, the check loses its value. You may read the brief, the end-to-end suite of the project and its README, and the running app.
+Never read the code of the app, the plan, the spell reports or the diff, in both parts. When you know how it is built, the check loses its value. You may read the brief, the end-to-end suite of the project and its README, and the running app.
 
 ## Part 1: cases
 

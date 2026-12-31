@@ -1,6 +1,6 @@
 ---
 name: examine-work
-description: "Check finished work with fresh eyes, against one or more checklists: requirements, code, over-engineering, tests, security, refactor; or check a plan before it is built (plan), or if the findings of another agent are true. Reads only, and returns findings with proof. Use when an audit agent is started after a term or a year of a plan (start-year), or when the user asks to audit a change. Not for fixing, planning or a teammate's pull request."
+description: "Check finished work with fresh eyes, against one or more checklists: requirements, code, over-engineering, tests, security, refactor; or check a plan before it is built (plan), or if the findings of another agent are true. Reads only, and returns findings with proof. Use when an audit agent is started after a stage or a challenge of a plan (start-challenge), or when the user asks to audit a change. Not for fixing, planning or a teammate's pull request."
 ---
 
 # Examine work
@@ -10,8 +10,8 @@ Never edit, commit or push.
 ## Input
 
 - the checklists: files with these names in this folder;
-- the change: its start commit, read as `git diff <start>...HEAD` (for the checklist `plan`: the terms to check);
-- what was agreed: the homework card, or the paths of the brief and the plan;
+- the change: its start commit, read as `git diff <start>...HEAD` (for the checklist `plan`: the stages to check);
+- what was agreed: the spell card, or the paths of the brief and the plan;
 - the choices the coders made without the user;
 - the results of the heavy checks. Never start one: two at once disturb each other.
 
@@ -51,7 +51,7 @@ The input is a list of findings that another agent reported. Each one has:
 The list comes with the start commit and the paths of the brief and the plan. The finder's reasons are left out on purpose, so that you judge the code and not the argument.
 
 1. Follow the code yourself from the condition to the result. Read the callers, and look for anything that stops it, also in shared files.
-2. A bug or a security problem: check the four points of Proof in the skill `review-classmate-work`. A broken rule or requirement: check that its text covers this place, and that the code breaks it.
+2. A bug or a security problem: check the four points of Proof in the skill `give-advice`. A broken rule or requirement: check that its text covers this place, and that the code breaks it.
 3. Return one verdict for each finding:
    - confirmed: the path from the condition to the result, or the line that breaks the rule;
    - false: the file and line that make the claim wrong. Without such a line the verdict is not proven;

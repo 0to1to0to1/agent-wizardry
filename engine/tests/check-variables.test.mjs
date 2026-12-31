@@ -11,10 +11,10 @@ const CONTRACT = [
   '|---|---|---|---|',
   '| `APP-URL` | Address of the app | yes | checkout |',
   '| `APP-STORYBOOK` | Address of Storybook | no | checkout |',
-  '| `CHECK-HOMEWORK` | Checks before a commit | yes | project |',
+  '| `CHECK-CHANGES` | Checks before a commit | yes | project |',
 ].join('\n');
 const APP_URL_ROW = '| `APP-URL` | `.env.example` | `BASE_URL` |';
-const CHECK_HOMEWORK_ROW = '| `CHECK-HOMEWORK` | `npm test` |';
+const CHECK_CHANGES_ROW = '| `CHECK-CHANGES` | `npm test` |';
 
 let root;
 
@@ -23,7 +23,7 @@ function write(file, text) {
   writeFileSync(path.join(root, file), text);
 }
 
-function writeVariables({ checkoutRows = [APP_URL_ROW], projectRows = [CHECK_HOMEWORK_ROW] } = {}) {
+function writeVariables({ checkoutRows = [APP_URL_ROW], projectRows = [CHECK_CHANGES_ROW] } = {}) {
   const text = ['## Checkout values', ...checkoutRows, '## Project values', ...projectRows, '## Path aliases', '| `UI` | `libs/ui/src` |'].join('\n');
   write('project/variables.md', text);
 }
@@ -84,15 +84,15 @@ test('reports a required project name without a row', () => {
 
   const found = problems();
 
-  assert.deepEqual(found, ['variables.md: CHECK-HOMEWORK is required and has no row']);
+  assert.deepEqual(found, ['variables.md: CHECK-CHANGES is required and has no row']);
 });
 
 test('reports a project value whose name the contract does not declare', () => {
-  writeVariables({ projectRows: [CHECK_HOMEWORK_ROW, '| `CHECK-HOMEWRK` | `npm test` |'] });
+  writeVariables({ projectRows: [CHECK_CHANGES_ROW, '| `CHECK-CHANGS` | `npm test` |'] });
 
   const found = problems();
 
-  assert.deepEqual(found, ['variables.md: CHECK-HOMEWRK is not in the contract']);
+  assert.deepEqual(found, ['variables.md: CHECK-CHANGS is not in the contract']);
 });
 
 test('reports a checkout row whose name the contract does not declare', () => {

@@ -28,7 +28,7 @@ function worktreeWithFailingChecks() {
   git(['add', 'a.ts']);
   git(['commit', '--quiet', '-m', 'init']);
   const worktree = path.join(workFolder, 'worktree');
-  git(['worktree', 'add', '--quiet', worktree, '-b', 'homework']);
+  git(['worktree', 'add', '--quiet', worktree, '-b', 'spell']);
   mkdirSync(path.join(worktree, '.local-tools/scripts'), { recursive: true });
   writeFileSync(path.join(worktree, '.local-tools/scripts/run-checks.mjs'), "console.log('FAIL  Biome');\nprocess.exit(1);\n");
   writeFileSync(path.join(worktree, 'a.ts'), 'export var a = 1\n');

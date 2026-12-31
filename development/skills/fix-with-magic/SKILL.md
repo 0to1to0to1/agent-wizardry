@@ -1,9 +1,9 @@
 ---
-name: do-small-task
-description: "Do one small fix or change without a plan: a short investigation, a homework card in the chat, the user's OK, coder agents, one audit and a report. Use when the user asks to fix, change, add or remove something in the code. Not for questions, reviews, or work that needs a design or a plan."
+name: fix-with-magic
+description: "Do one small fix or change without a plan: a short investigation, a spell card in the chat, the user's OK, coder agents, one audit and a report. Use when the user asks to fix, change, add or remove something in the code. Not for questions, reviews, or work that needs a design or a plan."
 ---
 
-# Do small task
+# Fix with magic
 
 The main session investigates, asks and reports. Coder agents write all code, also a one-word change. It has no task files: the card and the report are in the chat.
 
@@ -13,7 +13,7 @@ A bug that a user sees in the app: before you read the code, repeat the user's s
 
 Read only. Find the facts of the card (step 2) in the code, and open the files with the Read tool, because project rules load only then. For a bug, find the root cause: follow the wrong value from where it shows to where it is made. Search the two lists of the project for the files you will change (`task-records.md`, Lists).
 
-Stop and offer a year (a brief and a plan, `write-brief`), and say which case it is, when one of these holds. The user may still choose a small task:
+Stop and offer a challenge (a brief and a plan, `write-brief`), and say which case it is, when one of these holds. The user may still choose a small fix:
 - there are two or more sensible designs;
 - users see a new requirement;
 - a table or column changes;
@@ -24,7 +24,7 @@ Stop and offer a year (a brief and a plan, `write-brief`), and say which case it
 
 ```
 Card: <what will work>
-Coder: <student-frontend, student-backend or student-database>
+Coder: <wizard-frontend, wizard-backend or wizard-database>
 Branch: <branch>
 Problem: <what happens now, what should happen>
 Cause: <file:symbol, and why it goes wrong>
@@ -59,15 +59,15 @@ Commits: <subjects>
 1. Run `CHECK-MUTATION` once, when all coders are done, because it rewrites source files while it runs.
 2. Done when names something that only a real page shows: use `check-live-picture`. A wrong result goes back to the coder as a fix run.
 3. Start `moody` once, with the checklists `requirements`, `code`, `over-engineering` and `tests`, and also `security` when the Security line of the card is not "none" or the diff shows that it should not be. Give it the card, the start commit, the choices the coder made without the user, the results of steps 1 and 2, and the paths of the project rule files for the changed areas, which it reads first. It checks each line of the card.
-4. A New finding that breaks the card or a rule goes back to the coder as a fix run. The fix costs clearly more than it gives (`critical-check.md`, part 2): ask the user first. A finding the user accepts is not fixed and does not count in step 5. All other findings go into the report.
-5. After fixes, run `CHECK-MUTATION` again, repeat the browser check when the fix touches what it saw, and let `moody` check only the fixes. After two fix runs there is still a New finding that breaks the card or a rule: stop and ask the user, and offer a restart (`start-year`, Restart). A fix run that only adds tests does not count.
+4. A New finding that breaks the card or a rule goes back as a fix run, to the coder or to `dobby` (`start-challenge`, Who does a fix run). The fix costs clearly more than it gives (`critical-check.md`, part 2): ask the user first. A finding the user accepts is not fixed and does not count in step 5. All other findings go into the report.
+5. After fixes, run `CHECK-MUTATION` again, repeat the browser check when the fix touches what it saw, and let `moody` check only the fixes. After two fix runs there is still a New finding that breaks the card or a rule: stop and ask the user, and offer a restart (`start-challenge`, Restart). A fix run that only adds tests does not count.
 
 ## 5. Report
 
-Show the term report of `task-records.md` (in this folder), with the result of the audit. Under Needs you, ask once about everything found and not fixed: backlog, exception or drop, with your recommendation. Save the answer in the lists, delete a backlog entry that is now fixed, and stop.
+Show the stage report of `task-records.md` (in this folder), with the result of the audit. Under Needs you, ask once about everything found and not fixed: backlog, exception or drop, with your recommendation. Save the answer in the lists, delete a backlog entry that is now fixed, and stop.
 
 ## Stop and ask
 
 Ask with lettered options, at any step, when a requirement or the card is wrong, a file outside the card must change, an old bug is in the way and is not a quick fix, a check fails twice, or the user has corrected this work three times.
 
-A check failed twice, the user corrected this work three times, or the idea of the card is wrong: one option is a restart (`start-year`, Restart).
+A check failed twice, the user corrected this work three times, or the idea of the card is wrong: one option is a restart (`start-challenge`, Restart).

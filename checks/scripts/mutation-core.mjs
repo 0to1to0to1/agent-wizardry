@@ -12,7 +12,7 @@ const CHECKS_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const STRYKER_SCRIPT = path.join(CHECKS_ROOT, 'node_modules/@stryker-mutator/core/bin/stryker.js');
 const RUNNER_PATH = path.join(CHECKS_ROOT, 'node_modules/@hughescr/stryker-bun-runner/dist/index.js');
 const TEMP_FOLDER = '.stryker-tmp';
-const USAGE = 'Usage: node .local-tools/scripts/run-mutation.mjs --base <commit before the term>';
+const USAGE = 'Usage: node .local-tools/scripts/run-mutation.mjs --base <commit before the stage>';
 
 function git(args, repoRoot) {
   return spawnSync('git', args, { cwd: repoRoot, encoding: 'utf-8' }).stdout;
@@ -74,7 +74,7 @@ export function runMutation({ repoRoot, runtimeRoot, base, isTestFile, projectOf
   }
   const dirty = uncommitted(files, repoRoot);
   if (dirty.length) {
-    return { exitCode: EXIT_CODES.NOT_VERIFIED, text: `Mutation check refused: files of the term have uncommitted changes:\n${dirty.join('\n')}` };
+    return { exitCode: EXIT_CODES.NOT_VERIFIED, text: `Mutation check refused: files of the stage have uncommitted changes:\n${dirty.join('\n')}` };
   }
 
   const results = runs.map((run) => runOne(run, { repoRoot, runtimeRoot, strykerScript, runnerPath }));

@@ -201,7 +201,7 @@ test('lists the setup files as test preloads of the bunfig, in their order, beca
   assert.equal(text, '[test]\npreload = ["/repo/setup-dom.ts", "/repo/setup-library.ts"]\n');
 });
 
-test('does not run a source the term only deleted lines from, because no changed line is left to mutate', () => {
+test('does not run a source the stage only deleted lines from, because no changed line is left to mutate', () => {
   const changed = { 'apps/web/src/price.ts': new Set(), 'apps/web/src/price.test.ts': 'all' };
 
   const { runs } = plan(changed);

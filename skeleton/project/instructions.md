@@ -16,4 +16,4 @@ Path aliases are defined in `variables.md`.
 
 ## Known problems
 
-- Places that break a rule with the user's OK: `ai_tools/library/exceptions.md`. Bugs and improvements for later: `ai_tools/library/backlog.md`. How to use both: `task-records.md` in the folder of the skill `do-small-task`, section Lists.
+- Places that break a rule with the user's OK: `ai_tools/library/exceptions.md`. Bugs and improvements for later: `ai_tools/library/backlog.md`. How to use both: `task-records.md` in the folder of the skill `fix-with-magic`, section Lists.

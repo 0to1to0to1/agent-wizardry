@@ -1,13 +1,13 @@
 ---
 name: inscribe-lesson
-description: "Learn from the review comments of one or more pull requests, the user's or a teammate's: what was suggested, what was really changed, and which of it is a lesson to keep. The user picks each lesson, its form, how to cover it (rule, script, hook, skill, test) and its place. Use when the user asks what can be learned from a pull request, wants to keep a lesson, also from a big task built with start-year, or asks for the open lessons. Not for judging open comments (weigh-advice) or reviewing code (review-classmate-work)."
+description: "Learn from the review comments of one or more pull requests, the user's or a teammate's: what was suggested, what was really changed, and which of it is a lesson to keep. The user picks each lesson, its form, how to cover it (rule, script, hook, skill, test) and its place. Use when the user asks what can be learned from a pull request, wants to keep a lesson, also from a big task built with start-challenge, or asks for the open lessons. Not for judging open comments (weigh-advice) or reviewing code (give-advice)."
 ---
 
 # Learn from finished work
 
 The agent `madam-pince` does steps 1 and 2, one agent for each pull request, at the same time. The main session does the rest. Never post to GitHub.
 
-The input is one or more pull requests, or a search such as "my last 5 merged". A lesson that the user, `weigh-advice` or `start-year` already names starts at step 3.
+The input is one or more pull requests, or a search such as "my last 5 merged". A lesson that the user, `weigh-advice` or `start-challenge` already names starts at step 3.
 
 ## 1. Collect
 
@@ -74,7 +74,7 @@ A script or hook keeps its cases in a settings file, so a new case does not chan
    - global: it holds in every project. The public files hold no name, link or code of a project;
    - project: it names code, tools or habits of this project.
 2. Show the exact text, or for a script, hook or test what it checks and where it runs. Show each conflict with what exists.
-3. Write it only after the OK, and commit it in the repository that holds the file. A test belongs to the product code: offer `do-small-task`. Never change a rule file of the team: if a lesson belongs there, say so.
+3. Write it only after the OK, and commit it in the repository that holds the file. A test belongs to the product code: offer `fix-with-magic`. Never change a rule file of the team: if a lesson belongs there, say so.
 4. Set the status in `experience.md` to "covered by <file and section>".
 
 The user asks for the open lessons: show those with the status "open", and go on with step 4.

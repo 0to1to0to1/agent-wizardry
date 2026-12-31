@@ -6,12 +6,12 @@ import path from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 
-const SCRIPT = fileURLToPath(new URL('../year-stats.mjs', import.meta.url));
+const SCRIPT = fileURLToPath(new URL('../challenge-stats.mjs', import.meta.url));
 const BRANCH = 'feature/invoice';
 const STATUS = `# Status: feature-invoice
 | Id | Status | Start | Began | Ended | Note |
 |---|---|---|---|---|---|
-| Year | in progress | | 2026-12-31 09:00 | | |
+| Challenge | in progress | | 2026-12-31 09:00 | | |
 | M1 | done | | 2026-12-31 09:00 | 2026-12-31 11:00 | |
 | M1.1 | done | | 2026-12-31 09:00 | 2026-12-31 10:00 | |
 | M1.2 | done | | 2026-12-31 10:00 | 2026-12-31 11:00 | |
@@ -53,7 +53,7 @@ const writeSession = (records) => writeLog(path.join(root, 'logs/checkout/sessio
 
 beforeEach(() => {
   process.env.TZ = 'UTC';
-  root = mkdtempSync(path.join(os.tmpdir(), 'year-stats-'));
+  root = mkdtempSync(path.join(os.tmpdir(), 'challenge-stats-'));
   statusFile = path.join(root, 'feature-invoice/status.md');
   mkdirSync(path.dirname(statusFile));
   mkdirSync(path.join(root, 'logs'));
@@ -62,7 +62,7 @@ beforeEach(() => {
 
 afterEach(() => rmSync(root, { recursive: true, force: true }));
 
-test('adds up all runs of a homework, and shows its time from start to end', () => {
+test('adds up all runs of a spell, and shows its time from start to end', () => {
   writeAgent('a', 'M1.1 period end', [message('09:00'), answer({ time: '09:10', id: '1', written: 5000, cached: 90000 })]);
   writeAgent('b', 'M1.1 period end, new coder', [message('09:20'), answer({ time: '09:25', id: '2', written: 3000, cached: 10000 })]);
 
@@ -87,7 +87,7 @@ test('counts an answer once when the log holds it in several lines', () => {
   assert.equal(cellsOf('M1.1')[3], '4');
 });
 
-test('gives the tokens of the main session to the homework that was running', () => {
+test('gives the tokens of the main session to the spell that was running', () => {
   writeSession([
     answer({ time: '08:30', id: '1', written: 1000 }),
     answer({ time: '09:30', id: '2', written: 2000 }),
@@ -101,7 +101,7 @@ test('gives the tokens of the main session to the homework that was running', ()
   assert.equal(cellsOf('Main session, other')[3], '1');
 });
 
-test('names both homeworks when two ran at the same time', () => {
+test('names both spells when two ran at the same time', () => {
   writeFileSync(statusFile, STATUS.replace('2026-12-31 10:00 | 2026-12-31 11:00', '2026-12-31 09:00 | 2026-12-31 11:00'));
   writeSession([answer({ time: '09:30', id: '1', written: 2000 })]);
 
@@ -119,7 +119,7 @@ test('leaves out the work of another branch', () => {
   assert.equal(cellsOf('Total')[3], '2');
 });
 
-test('shows an agent without a homework under its title', () => {
+test('shows an agent without a spell under its title', () => {
   writeAgent('a', 'Check the plan | round 1', [answer({ time: '08:01', id: '1', written: 4000 })]);
 
   run();

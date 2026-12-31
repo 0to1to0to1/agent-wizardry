@@ -69,13 +69,13 @@ function nxAffected(base) {
 }
 
 const CHECKS_BY_LEVEL = {
-  [LEVELS.HOMEWORK]: ({ sources, projects, testCommand }) => [
+  [LEVELS.CHANGES]: ({ sources, projects, testCommand }) => [
     biomeFix(sources),
     biome(sources),
     typecheck(projects),
     relatedTests(sources, testCommand, RELATED_TEST_SCOPES.DIRECT),
   ],
-  [LEVELS.TERM]: ({ sources, projects, testCommand }) => [typecheck(projects), relatedTests(sources, testCommand, RELATED_TEST_SCOPES.REACHING)],
+  [LEVELS.STAGE]: ({ sources, projects, testCommand }) => [typecheck(projects), relatedTests(sources, testCommand, RELATED_TEST_SCOPES.REACHING)],
   [LEVELS.STORYBOOK]: ({ sources, projects }) => [storyTypecheck(sources, projects)],
   [LEVELS.FINAL]: ({ base }) => nxAffected(base),
   [LEVELS.COMMIT]: ({ sources, projects, testCommand }) => [

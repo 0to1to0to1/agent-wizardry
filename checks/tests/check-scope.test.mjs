@@ -40,7 +40,7 @@ test('without a scope flag takes the changed and the new untracked files', () =>
   writeFile('base.ts', 'export const changed = 1;\n');
   writeFile('new.ts');
 
-  const files = filesForScope({ level: LEVELS.HOMEWORK, repoRoot: repo });
+  const files = filesForScope({ level: LEVELS.CHANGES, repoRoot: repo });
 
   assert.deepEqual(files, ['base.ts', 'new.ts']);
 });
@@ -49,7 +49,7 @@ test('drops deleted files, because no check can read them', () => {
   unlinkSync(path.join(repo, 'base.ts'));
   writeFile('new.ts');
 
-  const files = filesForScope({ level: LEVELS.HOMEWORK, repoRoot: repo });
+  const files = filesForScope({ level: LEVELS.CHANGES, repoRoot: repo });
 
   assert.deepEqual(files, ['new.ts']);
 });
@@ -62,7 +62,7 @@ test('takes the union of the files of every given commit', () => {
   writeFile('third.ts');
   commitAll('third');
 
-  const files = filesForScope({ level: LEVELS.TERM, commits: [firstCommit, secondCommit], repoRoot: repo });
+  const files = filesForScope({ level: LEVELS.STAGE, commits: [firstCommit, secondCommit], repoRoot: repo });
 
   assert.deepEqual(files, ['first.ts', 'second.ts']);
 });
@@ -77,11 +77,11 @@ test('takes the files the branch changed against the base', () => {
   assert.deepEqual(files, ['feature.ts']);
 });
 
-test('drops story files outside the storybook level, because stories are updated only in the Storybook term', () => {
+test('drops story files outside the storybook level, because stories are updated only in the Storybook stage', () => {
   writeFile('Button.tsx');
   writeFile('Button.stories.tsx');
 
-  const files = filesForScope({ level: LEVELS.HOMEWORK, repoRoot: repo });
+  const files = filesForScope({ level: LEVELS.CHANGES, repoRoot: repo });
 
   assert.deepEqual(files, ['Button.tsx']);
 });
