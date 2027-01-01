@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdirSync, mkdtempSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, realpathSync, rmSync, writeFileSync } from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 import { afterEach, beforeEach, test } from 'node:test';
@@ -73,7 +73,7 @@ beforeEach(() => {
   base = git('rev-parse', 'HEAD');
   write('web/src/price.ts', 'export const a = 1;\nexport const b = 2;\n');
   write('web/src/price.test.ts', 'test();\n');
-  commitAll('stage');
+  commitAll('battle');
 });
 
 afterEach(() => {
@@ -81,7 +81,7 @@ afterEach(() => {
   rmSync(repo, { recursive: true, force: true });
 });
 
-test('refuses to run while a file the stage changed has uncommitted changes, because the run overwrites it in place', () => {
+test('refuses to run while a file the battle changed has uncommitted changes, because the run overwrites it in place', () => {
   write('web/src/price.ts', 'export const a = 3;\n');
 
   const { exitCode, text } = mutate(fakeStryker({}));
@@ -116,7 +116,7 @@ test('reports an error with the log path when the run writes no report', () => {
   assert.deepEqual({ exitCode, logNamed: /web: ERROR -> .*web\.log/.test(text) }, { exitCode: EXIT_CODES.FAILED, logNamed: true });
 });
 
-test('reports not verified when the stage changed no source that can be mutated', () => {
+test('reports not verified when the battle changed no source that can be mutated', () => {
   write('web/src/price.test.ts', 'test(2);\n');
   commitAll('tests only');
   base = git('rev-parse', 'HEAD~1');
@@ -136,4 +136,25 @@ test('writes the setup files into the bunfig the run names', () => {
   const { exitCode } = mutate(fakeStryker({ requiredPreload: '/repo/setup-dom.ts' }));
 
   assert.equal(exitCode, EXIT_CODES.PASSED);
+});
+
+const savedPackageRun = () => JSON.parse(readFileSync(path.join(repo, '.runtime/package-runs.jsonl'), 'utf-8'));
+
+test('saves the mistakes that no test noticed, so the analytics can show if Stryker helps', () => {
+  mutate(fakeStryker({}));
+
+  const { branch, commits, packages, files, found } = savedPackageRun();
+  assert.deepEqual({ branch, commits, packages, files, found }, {
+    branch: 'main',
+    commits: [base, git('rev-parse', 'HEAD')],
+    packages: ['@stryker-mutator/core'],
+    files: ['web/src/price.ts'],
+    found: [{ package: '@stryker-mutator/core', file: 'web/src/price.ts', what: 'EqualityOperator -> price >= 0' }],
+  });
+});
+
+test('saves a crashed run as a run without a result', () => {
+  mutate(fakeStryker({ exitCode: 1, writeReport: false }));
+
+  assert.equal(savedPackageRun().found, null);
 });

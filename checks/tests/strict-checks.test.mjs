@@ -30,8 +30,8 @@ test('lints after each edit, and runs nothing slower', () => {
   assert.deepEqual(checksFor(LEVELS.EDIT).map(({ name }) => name), ['lint (your rules)']);
 });
 
-test('adds no strict check at the stage, storybook and final levels yet', () => {
-  const levels = [LEVELS.STAGE, LEVELS.STORYBOOK, LEVELS.FINAL];
+test('adds no strict check at the battle, storybook and final levels yet', () => {
+  const levels = [LEVELS.BATTLE, LEVELS.STORYBOOK, LEVELS.FINAL];
 
   assert.deepEqual(
     levels.map((level) => checksFor(level).length),
@@ -63,8 +63,8 @@ test('runs the strict typecheck of each layer the changed files touch, with only
   );
 });
 
-test('runs the strict typecheck at the stage level on the lines of its commits', () => {
-  const checks = checksFor(LEVELS.STAGE, { tools: LAYERS, commits: ['abc'], files: ['server/route.ts'] });
+test('runs the strict typecheck at the battle level on the lines of its commits', () => {
+  const checks = checksFor(LEVELS.BATTLE, { tools: LAYERS, commits: ['abc'], files: ['server/route.ts'] });
 
   assert.deepEqual(
     checks.map(({ name, args }) => [name, args]),
@@ -80,7 +80,7 @@ const WITH_BOUNDARIES = {
 };
 
 test('checks the import boundaries of the changed source files with the project rules, reading the project roots through a cache', () => {
-  const checks = checksFor(LEVELS.STAGE, { tools: WITH_BOUNDARIES, commits: ['abc'] });
+  const checks = checksFor(LEVELS.BATTLE, { tools: WITH_BOUNDARIES, commits: ['abc'] });
 
   assert.deepEqual(
     checks.map(({ name, args }) => [name, args]),
@@ -109,7 +109,7 @@ test('checks the import boundaries of the changed source files with the project 
 });
 
 test('adds no boundaries check when the project has no boundary rules', () => {
-  const checks = checksFor(LEVELS.STAGE);
+  const checks = checksFor(LEVELS.BATTLE);
 
   assert.equal(
     checks.some(({ name }) => name === 'boundaries'),
@@ -126,8 +126,8 @@ const WITH_DUPLICATION = {
   ],
 };
 
-test('looks for copies of the stage changes across the project areas, once per duplication run', () => {
-  const checks = checksFor(LEVELS.STAGE, { tools: WITH_DUPLICATION, commits: ['abc'] });
+test('looks for copies of the branch changes at the final level, across the project areas, once per duplication run', () => {
+  const checks = checksFor(LEVELS.FINAL, { tools: WITH_DUPLICATION, base: 'develop' });
 
   assert.deepEqual(
     checks.map(({ name, args }) => [name, args]),
@@ -146,8 +146,8 @@ test('looks for copies of the stage changes across the project areas, once per d
           '5',
           '--min-tokens',
           '50',
-          '--commit',
-          'abc',
+          '--base',
+          'develop',
           'src/App.tsx',
         ],
       ],
@@ -163,8 +163,8 @@ test('looks for copies of the stage changes across the project areas, once per d
           '15',
           '--min-tokens',
           '50',
-          '--commit',
-          'abc',
+          '--base',
+          'develop',
           'src/App.tsx',
         ],
       ],
@@ -172,8 +172,8 @@ test('looks for copies of the stage changes across the project areas, once per d
   );
 });
 
-test('leaves duplication to the stage, because a single spell is too small to copy across', () => {
-  const checks = checksFor(LEVELS.CHANGES, { tools: WITH_DUPLICATION });
+test('leaves duplication to the final level, because a single battle is too small to copy across', () => {
+  const checks = checksFor(LEVELS.BATTLE, { tools: WITH_DUPLICATION, commits: ['abc'] });
 
   assert.equal(
     checks.some(({ name }) => name.startsWith('duplication')),
@@ -196,8 +196,8 @@ test('looks for dead code the branch added at the final level', () => {
   );
 });
 
-test('leaves dead code to the final level, because an export can find its user in a later spell', () => {
-  const checks = checksFor(LEVELS.STAGE, { tools: WITH_DEAD_CODE, commits: ['abc'] });
+test('leaves dead code to the final level, because an export can find its user in a later battle', () => {
+  const checks = checksFor(LEVELS.BATTLE, { tools: WITH_DEAD_CODE, commits: ['abc'] });
 
   assert.equal(
     checks.some(({ name }) => name === 'dead code'),

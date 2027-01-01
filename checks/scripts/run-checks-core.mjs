@@ -7,6 +7,7 @@ import { parseArgs } from 'node:util';
 import { filesForScope } from './check-scope.mjs';
 import { LEVELS } from './levels.mjs';
 import { nxProjectsOf } from './nx-projects.mjs';
+import { packageRunOf, savePackageRuns } from './package-runs.mjs';
 import { isCoveredByLastPass, recordPass } from './pass-cache.mjs';
 import { repositoryChecks } from './repository-checks.mjs';
 import { hasOnlyErrorsOutside, hasOnlyStoryErrors } from './story-errors.mjs';
@@ -24,11 +25,12 @@ const DEAD_CODE_SCRIPT = path.join(CHECKS_ROOT, 'scripts/dead-code-changed-lines
 const ESLINT_PACKAGE = path.join(CHECKS_ROOT, 'node_modules/eslint/package.json');
 const PASSING_EXIT_CODES = [0];
 const KEPT_LOG_RUNS = 10;
+const MS_PER_SECOND = 1000;
 const CACHE_FOLDER = 'cache';
 const STORY_ERRORS_IGNORED = 'story errors ignored';
 const ERRORS_OUTSIDE_GUARDED_FILES_IGNORED = 'errors outside the changed stories ignored';
 const REUSED_CHANGES_PASS = { name: 'checks of these changes', status: 'PASS', detail: 'reused: unchanged since the last passing run' };
-const REQUIRED_SCOPE_FLAG = { [LEVELS.STAGE]: 'commit', [LEVELS.FINAL]: 'base', [LEVELS.COMMIT]: 'file', [LEVELS.EDIT]: 'file' };
+const REQUIRED_SCOPE_FLAG = { [LEVELS.BATTLE]: 'commit', [LEVELS.FINAL]: 'base', [LEVELS.COMMIT]: 'file', [LEVELS.EDIT]: 'file' };
 const USAGE = `Usage: node .local-tools/scripts/run-checks.mjs --level <${Object.values(LEVELS).join('|')}> [--commit <hash>]... [--file <path>]... [--base <branch>] [--verbose]`;
 
 export function parseRunArgs(argv) {
@@ -106,14 +108,16 @@ function runProcess(check, logPath, repoRoot) {
   });
 }
 
-async function runCheck(check, index, { logFolder, repoRoot, verbose }) {
+async function runCheck(check, index, { logFolder, repoRoot, verbose, onFinished }) {
   if (check.skipReason) {
     return { name: check.name, status: 'SKIP', detail: check.skipReason };
   }
 
   const logPath = path.join(logFolder, `${pad(index + 1)}-${slug(check.name)}.log`);
+  const began = performance.now();
   const status = await runProcess(check, logPath, repoRoot);
   const output = readFileSync(logPath, 'utf-8');
+  onFinished({ name: check.name, hasPassed: status === EXIT_CODES.PASSED, output, seconds: (performance.now() - began) / MS_PER_SECOND });
   if (verbose) {
     process.stdout.write(`\n=== ${check.name}\n${output}`);
   }
@@ -135,8 +139,8 @@ async function runCheck(check, index, { logFolder, repoRoot, verbose }) {
     : { name: check.name, status: 'FAIL', detail: path.relative(repoRoot, logPath) };
 }
 
-export async function runChecks({ checks, repoRoot, logsRoot, verbose = false }) {
-  const context = { logFolder: newLogFolder(logsRoot), repoRoot, verbose };
+export async function runChecks({ checks, repoRoot, logsRoot, verbose = false, onFinished = () => {} }) {
+  const context = { logFolder: newLogFolder(logsRoot), repoRoot, verbose, onFinished };
   const indexed = checks.map((check, index) => ({ check, index }));
   const results = new Array(checks.length);
   for (const { check, index } of indexed.filter(({ check }) => check.writesFiles)) {
@@ -214,9 +218,13 @@ export async function runChecksCli({
     ...repositoryChecks({ level: args.level, files, base: args.base, projectsOf: (sources) => nxProjectsOf(sources, REPO_ROOT), testCommand }),
     ...strictChecks({ level: args.level, files, commits: args.commits, base: args.base, tools }),
   ];
+  const finished = [];
+  const onFinished = (check) => finished.push(check);
   const results = isReusedPass
     ? [REUSED_CHANGES_PASS]
-    : await runChecks({ checks, repoRoot: REPO_ROOT, logsRoot: path.join(RUNTIME_ROOT, 'logs'), verbose: args.verbose });
+    : await runChecks({ checks, repoRoot: REPO_ROOT, logsRoot: path.join(RUNTIME_ROOT, 'logs'), verbose: args.verbose, onFinished });
+  const packageRuns = finished.map((check) => packageRunOf({ ...check, files, isWholeBranch: args.level === LEVELS.FINAL })).filter(Boolean);
+  savePackageRuns({ runs: packageRuns, repoRoot: REPO_ROOT, runtimeRoot: RUNTIME_ROOT, commits: args.commits, base: args.base });
   const exitCode = exitCodeFor(results);
   if (args.level === LEVELS.CHANGES && exitCode === EXIT_CODES.PASSED) recordPass(cacheScope);
   console.log(formatReport(`level: ${args.level}`, results));

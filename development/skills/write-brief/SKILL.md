@@ -1,21 +1,21 @@
 ---
 name: write-brief
-description: "Turn a ticket, a bug or an idea into a brief: read the code, ask the user until nothing is assumed, and write what must be true when the task is done. Use when the user gives a new task that needs a plan. Not for small fixes (fix-with-magic), planning or code."
+description: "Turn a ticket, a bug or an idea into a brief: read the code, ask the user until nothing is assumed, and write what must be true when the task is done. Use when the user gives a new task that needs a plan. Not for small fixes (start-side-quest), planning or code."
 ---
 
 # Write brief
 
 The result is `brief.md` in the task folder (`task-records.md`, in this folder). It says what and why. How to build it belongs to the plan. No code is changed.
 
-The main session does the work. When the user asks to run it in an agent, do step 1 yourself, then start `dumbledore` for steps 2 and 3 with the task name, the ticket text and the confirmed goal. Then ask the user about each decision marked "not confirmed", and go on with step 4.
+The main session does the work. When the user asks to run it in an agent, do step 1 yourself, then start `archmage` for steps 2 and 3 with the task name, the ticket text and the confirmed goal. Then ask the user about each decision marked "not confirmed", and go on with step 4.
 
 ## 1. Take the task
 
 1. Get the text: from the chat, from a public link, or with `gh issue view`. No access: ask the user to paste it.
 2. The task is named after the branch. On the base branch, ask for a name.
 3. The task folder already has a brief: say so, and ask if you continue it. Another session may be working on it.
-4. Say the goal in one sentence, and wait for the user to confirm it. The task is small and needs no plan: offer `fix-with-magic`.
-5. A bug that a user sees in the app: before you read the code, repeat the user's steps in the running app, from the first click, with `check-live-picture`. Another problem on the way, such as a page that does not open, is a question: include it or not. The app cannot run, or the bug does not show: tell the user, and write it in the brief as not checked.
+4. Say the goal in one sentence, and wait for the user to confirm it. The task is small and needs no plan: offer `start-side-quest`. Else write `status.md` with the row Brief and the time now as its `Began` (`task-records.md`, Status).
+5. A bug that a user sees in the app: before you read the code, repeat the user's steps in the running app, from the first click, with `ask-magic-mirror`. Another problem on the way, such as a page that does not open, is a question: include it or not. The app cannot run, or the bug does not show: tell the user, and write it in the brief as not checked.
 
 ## 2. Read the code
 
@@ -32,14 +32,14 @@ The main session does the work. When the user asks to run it in an agent, do ste
 
 ## 3. Ask
 
-Use the skill `sort-thoughts`. Each question has its `Q` id. After each answer, write it into the brief: the question becomes a decision, and the sections it touches change with it. A choice you made without the user is a decision too, marked "without the user".
+Use the skill `clear-the-fog`. Each question has its `Q` id. After each answer, write it into the brief: the question becomes a decision, and the sections it touches change with it. A choice you made without the user is a decision too, marked "without the user".
 
 ## 4. Check and agree
 
 1. Every ticket line is named by a requirement, by a decision or under Out of scope.
 2. Every requirement can be proved. Browser is for what only a real page shows, such as size, overlap, scrolling or focus. End-to-end is for a path through the app that needs a lasting test. No question is open, and no decision is left "not confirmed".
 3. Show the goal, the requirements, what is out of scope, and the path of the brief. Name an idea only if it must come first or changes a requirement. The others wait in `status.md`.
-4. The user agrees: commit the task folder in the repository behind `ai_tools`.
+4. The user agrees: write `Ended` of the brief, and commit the task folder in the repository behind `ai_tools`.
 5. Offer a worktree (`ai-worktree <branch>`), and say that the plan starts in a new session. Then stop.
 
 ## The brief

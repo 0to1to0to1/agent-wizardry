@@ -97,3 +97,91 @@ test('checks the lines of the given commit', () => {
 
   assert.equal(result.status, EXIT_FAILED);
 });
+
+const COMPLEXITY_ERROR = /sonarjs\/cognitive-complexity\s+error/g;
+const functionWithScore = (score, header = 'export function visit(step: (index: number) => boolean): void {') =>
+  `${header}\n${Array.from({ length: score }, (_, index) => `  if (step(${index})) {\n    step(0);\n  }\n`).join('\n')}}\n`;
+
+function writeSteps(...functions) {
+  writeFileSync(path.join(repo, 'steps.ts'), functions.join('\n'));
+}
+
+function commitSteps(...functions) {
+  writeSteps(...functions);
+  git('add', 'steps.ts');
+  git('commit', '--quiet', '-m', 'steps');
+
+  return git('rev-parse', 'HEAD').stdout.trim();
+}
+
+const complexityErrors = (result) => (result.stdout.match(COMPLEXITY_ERROR) ?? []).length;
+
+for (const { before, after, expected, behavior } of [
+  { before: 14, after: 16, expected: 1, behavior: 'fails when a change inside an old function takes its complexity over the limit' },
+  { before: 20, after: 22, expected: 1, behavior: 'fails when a change makes an old complex function more complex' },
+  { before: 22, after: 20, expected: 0, behavior: 'ignores an old complex function that a change made simpler' },
+]) {
+  test(`${behavior} (${before} to ${after})`, () => {
+    commitSteps(functionWithScore(before));
+    writeSteps(functionWithScore(after));
+
+    const result = lint('steps.ts');
+
+    assert.equal(complexityErrors(result), expected, result.stdout);
+  });
+}
+
+test('ignores an old complex function when a change inside it keeps its complexity', () => {
+  commitSteps(functionWithScore(20));
+  writeSteps(functionWithScore(20).replace('step(3)', 'step(4)'));
+
+  const result = lint('steps.ts');
+
+  assert.equal(complexityErrors(result), 0, result.stdout);
+});
+
+test('compares each function with its own old version when two functions have the same first line', () => {
+  const header = 'export const visit = (step: (index: number) => boolean): void => {';
+  commitSteps(functionWithScore(10, header), functionWithScore(20, header));
+  writeSteps(functionWithScore(16, header), functionWithScore(20, header));
+
+  const result = lint('steps.ts');
+
+  assert.deepEqual([complexityErrors(result), /steps\.ts:1:/.test(result.stdout)], [1, true], result.stdout);
+});
+
+test('compares the complexity with the state before the oldest given commit, in any order of the commits', () => {
+  commitSteps(functionWithScore(14));
+  const older = commitSteps(functionWithScore(16));
+  const newer = commitSteps(functionWithScore(16).replace('step(3)', 'step(4)'));
+
+  const result = lint('--commit', newer, '--commit', older, 'steps.ts');
+
+  assert.equal(complexityErrors(result), 1, result.stdout);
+});
+
+test('compares the complexity of a branch with the point where it left its base, because the base can move on', () => {
+  commitSteps(functionWithScore(14));
+  git('branch', 'base');
+  git('checkout', '--quiet', '-b', 'feature');
+  commitSteps(functionWithScore(16));
+  git('checkout', '--quiet', 'base');
+  commitSteps(functionWithScore(18));
+  git('checkout', '--quiet', 'feature');
+
+  const result = lint('--base', 'base', 'steps.ts');
+
+  assert.equal(complexityErrors(result), 1, result.stdout);
+});
+
+test('ignores an old complex function in a file that was only moved and changed elsewhere', () => {
+  commitSteps(functionWithScore(20));
+  git('mv', 'steps.ts', 'moved.ts');
+  writeFileSync(path.join(repo, 'moved.ts'), `${functionWithScore(20)}\nexport const isLoaded = true;\n`);
+  git('add', 'moved.ts');
+  git('commit', '--quiet', '-m', 'move');
+
+  const result = lint('--base', 'HEAD~1', 'steps.ts', 'moved.ts');
+
+  assert.equal(complexityErrors(result), 0, result.stdout);
+});

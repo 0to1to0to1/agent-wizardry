@@ -8,8 +8,8 @@ Every name that a public file uses for a project value. Public files use the nam
 | `APP-STORYBOOK` | Address of the running Storybook | no | checkout |
 | `CHECK-CHANGES` | Command that checks the changed files before a commit | yes | project |
 | `CHECK-STORIES` | Command that checks the changed stories | no | project |
-| `CHECK-STAGE` | Command that checks all commits of a stage together; it takes the start commit | no | project |
-| `CHECK-FINAL` | Command that checks everything the branch changed; it takes the base branch | no | project |
+| `CHECK-BATTLE` | Command that checks the commits of a battle: types, and all unit tests that reach the changed code; it takes the start commit | no | project |
+| `CHECK-FINAL` | Command that checks everything the branch changed, with the full tests and the search for copied code, at the end of a mission; it takes the base branch | no | project |
 | `CHECK-MUTATION` | Command that breaks the changed code on purpose, to see if a test notices; it takes the start commit | no | project |
 | `TEST-INTEGRATION` | Command that runs the changed integration tests | no | project |
 | `TEST-INTEGRATION-ONE` | Command that runs one integration test by its name | no | project |

@@ -5,7 +5,7 @@ description: "Review a teammate's pull request: what it is about and where to st
 
 # Review a teammate's pull request
 
-The main session does steps 1, 3 and 4. The agent `lupin` does step 2. Never post to GitHub, and never change the pull request.
+The main session does steps 1, 3 and 4. The agent `sage` does step 2. Never post to GitHub, and never change the pull request.
 
 ## 1. Prepare
 
@@ -13,9 +13,9 @@ The main session does steps 1, 3 and 4. The agent `lupin` does step 2. Never pos
 2. The intent is the description, or the ticket text if the user gave it. Do not ask for it.
 3. Find the user's own open pull requests that change the same files.
 4. Look for `ai_tools/library/reviews/<number>.md`:
-   - no file: a first review. Start two `lupin` agents at the same time with the same task. Neither knows of the other;
-   - a file: start one `lupin`, with the saved findings and the last reviewed commit. The branch was rebased: compare the two versions with `git range-diff`;
-   - a change of a few lines: one `lupin` is enough.
+   - no file: a first review. Start two `sage` agents at the same time with the same task. Neither knows of the other;
+   - a file: start one `sage`, with the saved findings and the last reviewed commit. The branch was rebased: compare the two versions with `git range-diff`;
+   - a change of a few lines: one `sage` is enough.
 5. Give each agent the number, both commits and the intent. Do not mention comments that are already on the pull request.
 
 ## 2. Review
@@ -25,7 +25,7 @@ The main session does steps 1, 3 and 4. The agent `lupin` does step 2. Never pos
 3. Read the rules first:
    - team rules: `AGENTS.md` and the team skills it names for these files, from the base commit;
    - the user's rules: the global rules, and the files in `.claude/rules/` whose `paths:` match the changed files.
-4. Go through the checklists `requirements`, `code`, `over-engineering`, `tests` and `security` in the folder of the skill `examine-work`. What was agreed is the intent.
+4. Go through the checklists `requirements`, `code`, `over-engineering`, `tests` and `security` in the folder of the skill `hunt-for-curses`. What was agreed is the intent.
 5. Follow each changed function, type, route and table to every place that uses it.
 6. Prove each finding (see Proof). Leave out what lint, the type check or the formatter reports.
 7. A second review: say for each saved finding that is still open if it is fixed, and look for new mistakes only in the new commits.

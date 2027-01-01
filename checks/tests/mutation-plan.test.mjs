@@ -179,6 +179,19 @@ test('reports the not covered mutants as one line per file with their lines, bec
   assert.match(text, /Not covered:\n {2}apps\/web\/src\/Page\.tsx: 3 mutants on lines 3, 7$/m);
 });
 
+test('leaves out files with markup, because most mistakes planted there change only the look, which stories prove', () => {
+  const changed = {
+    'apps/web/src/price.ts': new Set([2]),
+    'apps/web/src/price.test.ts': 'all',
+    'apps/web/src/PriceTable.tsx': 'all',
+    'apps/web/src/PriceLabel.jsx': 'all',
+  };
+
+  const { runs, notRun } = plan(changed);
+
+  assert.deepEqual({ mutate: runs[0].mutate, notRun }, { mutate: ['src/price.ts:2-2'], notRun: [] });
+});
+
 test('leaves out integration specs, test support folders and migrations, because no unit test proves them', () => {
   const changed = {
     'apps/web/src/price.ts': new Set([2]),
@@ -201,7 +214,7 @@ test('lists the setup files as test preloads of the bunfig, in their order, beca
   assert.equal(text, '[test]\npreload = ["/repo/setup-dom.ts", "/repo/setup-library.ts"]\n');
 });
 
-test('does not run a source the stage only deleted lines from, because no changed line is left to mutate', () => {
+test('does not run a source the battle only deleted lines from, because no changed line is left to mutate', () => {
   const changed = { 'apps/web/src/price.ts': new Set(), 'apps/web/src/price.test.ts': 'all' };
 
   const { runs } = plan(changed);

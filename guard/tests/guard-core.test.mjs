@@ -13,7 +13,7 @@ function environment(overrides = {}) {
   return {
     config: {
       agents: {
-        'dumbledore': { allowed: [TASKS], blocked: [] },
+        'archmage': { allowed: [TASKS], blocked: [] },
         'protocol-droid': { allowed: [`${TASKS}*/brief.md`], blocked: [] },
         'hologram-planner': { allowed: [`${TASKS}*/general.md`, `${TASKS}*/progress.md`], blocked: [] },
         auditor: { allowed: [], blocked: null },
@@ -222,11 +222,11 @@ test('allows a commit in a project without a check runner', () => {
 });
 
 test('denies a planner edit outside its folders', () => {
-  assert.equal(decisionOf(edit('apps/web/src/App.tsx', 'dumbledore')), 'deny');
+  assert.equal(decisionOf(edit('apps/web/src/App.tsx', 'archmage')), 'deny');
 });
 
 test('allows a planner edit in the task folder', () => {
-  assert.equal(decisionOf(edit(`${TASK}general.md`, 'dumbledore')), 'allow');
+  assert.equal(decisionOf(edit(`${TASK}general.md`, 'archmage')), 'allow');
 });
 
 test('allows an agent to edit a file its pattern names in any task folder', () => {

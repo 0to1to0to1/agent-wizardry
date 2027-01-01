@@ -4,7 +4,7 @@
   "type": "module",
   "description": "Tools of the strict checks, shared by every project. Installed once per machine; node_modules is never committed.",
   "devDependencies": {
-    "@hughescr/stryker-bun-runner": "1.8.3",
+    "@hughescr/stryker-bun-runner": "1.8.4",
     "@stryker-mutator/core": "10.1.1",
     "dependency-cruiser": "^18.6.0",
     "eslint": "^10.12.0",

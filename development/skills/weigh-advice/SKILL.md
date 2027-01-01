@@ -5,12 +5,12 @@ description: "Check the review comments on the user's own pull request: what the
 
 # Judge the comments on the user's pull request
 
-The main session does all steps. The user has no time, or asks for the agent: `sirius` does steps 1 and 2 in the background, and the main session goes on with step 3. Never post to GitHub.
+The main session does all steps. The user has no time, or asks for the agent: `familiar` does steps 1 and 2 in the background, and the main session goes on with step 3. Never post to GitHub.
 
 ## 1. Collect
 
 1. A link: that comment and its thread. A pull request: all threads that are not resolved, and the comments outside the threads. `gh api graphql` (`reviewThreads`) says which threads are resolved.
-2. Read what was agreed: the brief and the plan in `ai_tools/tasks/` for this branch, or else the description of the pull request. Do not ask for the ticket.
+2. Read what was agreed: the brief and the plan in `ai_tools/tasks/` for this branch (without `-m2` or `-m3` at its end), or else the description of the pull request. Do not ask for the ticket.
 
 ## 2. Check each comment
 
@@ -40,7 +40,7 @@ For two or more comments, first a table: number with link, what they mean, right
 
 ## 4. Change
 
-1. Collect all accepted changes. Start `fix-with-magic` once for all of them.
+1. Collect all accepted changes. Start `start-side-quest` once for all of them.
 2. A change goes against the brief: say so before the OK, and correct the brief too.
 
 ## 5. Messages
@@ -59,4 +59,4 @@ The user writes a message: check that it is true, and offer a shorter version on
 
 ## 6. Lesson
 
-An accepted comment shows a mistake that can happen again, and no rule covers it: name it in one line. The user wants to keep it: go on with step 3 of `inscribe-lesson`.
+An accepted comment shows a mistake that can happen again, and no rule covers it: name it in one line. The user wants to keep it: go on with step 3 of `save-to-grimoire`.

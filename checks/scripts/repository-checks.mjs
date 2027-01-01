@@ -75,7 +75,7 @@ const CHECKS_BY_LEVEL = {
     typecheck(projects),
     relatedTests(sources, testCommand, RELATED_TEST_SCOPES.DIRECT),
   ],
-  [LEVELS.STAGE]: ({ sources, projects, testCommand }) => [typecheck(projects), relatedTests(sources, testCommand, RELATED_TEST_SCOPES.REACHING)],
+  [LEVELS.BATTLE]: ({ sources, projects, testCommand }) => [typecheck(projects), relatedTests(sources, testCommand, RELATED_TEST_SCOPES.REACHING)],
   [LEVELS.STORYBOOK]: ({ sources, projects }) => [storyTypecheck(sources, projects)],
   [LEVELS.FINAL]: ({ base }) => nxAffected(base),
   [LEVELS.COMMIT]: ({ sources, projects, testCommand }) => [

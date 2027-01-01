@@ -32,8 +32,8 @@ test('the edit level only formats and lints the edited file, so it is fast enoug
   assert.deepEqual(namesOf(checks), ['auto-fix Biome', 'Biome']);
 });
 
-test('the stage level runs only the typecheck and the related tests', () => {
-  const checks = checksFor(LEVELS.STAGE);
+test('the battle level runs only the typecheck and the related tests', () => {
+  const checks = checksFor(LEVELS.BATTLE);
 
   assert.deepEqual(namesOf(checks), ['typecheck web', 'related tests']);
 });
@@ -59,7 +59,7 @@ test('the storybook level typechecks the projects of the changed stories, failin
 });
 
 test('ignores type errors in story files, because stories are updated only in the Storybook stage', () => {
-  const typechecks = [...checksFor(LEVELS.STAGE), ...checksFor(LEVELS.FINAL)].filter(({ name }) => name.includes('typecheck'));
+  const typechecks = [...checksFor(LEVELS.BATTLE), ...checksFor(LEVELS.FINAL)].filter(({ name }) => name.includes('typecheck'));
 
   assert.deepEqual(
     typechecks.map(({ ignoreStoryErrors }) => ignoreStoryErrors),
@@ -68,13 +68,13 @@ test('ignores type errors in story files, because stories are updated only in th
 });
 
 test('runs the related tests with the test command the project gives', () => {
-  const [, relatedTests] = checksFor(LEVELS.STAGE);
+  const [, relatedTests] = checksFor(LEVELS.BATTLE);
 
   assert.deepEqual([relatedTests.command, relatedTests.args], ['project-jest', ['--config', 'local.config.ts', ...SOURCE_FILES]]);
 });
 
 test('skips the typecheck when no Nx project owns the files', () => {
-  const [typecheck] = checksFor(LEVELS.STAGE, { projectsOf: () => [] });
+  const [typecheck] = checksFor(LEVELS.BATTLE, { projectsOf: () => [] });
 
   assert.equal(typecheck.skipReason, 'no Nx project touched');
 });
@@ -121,14 +121,14 @@ const scopeOfRelatedTests = (level) => {
   return scopes;
 };
 
-test('runs only the tests that import a changed file directly before each commit, because the spell and the commit gate run once per commit', () => {
+test('runs only the tests that import a changed file directly before each commit, because the battle and the commit gate run once per commit', () => {
   const scopes = [LEVELS.CHANGES, LEVELS.COMMIT].flatMap(scopeOfRelatedTests);
 
   assert.deepEqual(scopes, [RELATED_TEST_SCOPES.DIRECT, RELATED_TEST_SCOPES.DIRECT]);
 });
 
-test('runs every test that reaches a changed file at the stage level, because it runs once for all the commits of a stage', () => {
-  const scopes = scopeOfRelatedTests(LEVELS.STAGE);
+test('runs every test that reaches a changed file at the battle level, because it runs once for all the commits of a battle', () => {
+  const scopes = scopeOfRelatedTests(LEVELS.BATTLE);
 
   assert.deepEqual(scopes, [RELATED_TEST_SCOPES.REACHING]);
 });

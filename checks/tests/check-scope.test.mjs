@@ -62,7 +62,7 @@ test('takes the union of the files of every given commit', () => {
   writeFile('third.ts');
   commitAll('third');
 
-  const files = filesForScope({ level: LEVELS.STAGE, commits: [firstCommit, secondCommit], repoRoot: repo });
+  const files = filesForScope({ level: LEVELS.BATTLE, commits: [firstCommit, secondCommit], repoRoot: repo });
 
   assert.deepEqual(files, ['first.ts', 'second.ts']);
 });

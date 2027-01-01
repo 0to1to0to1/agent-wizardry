@@ -1,6 +1,6 @@
 {
   "name": "agent-wizardry",
-  "version": "0.2.0",
+  "version": "0.4.0",
   "description": "A flow for coding agents: from a ticket to a brief, a plan, tested code, audits and a report. You decide.",
   "author": {
     "name": "0to1to0to1",
@@ -9,26 +9,26 @@
   "license": "MIT",
   "skills": "./development/skills/",
   "agents": [
-    "./platforms/claude/agents/dobby.md",
-    "./platforms/claude/agents/dumbledore.md",
-    "./platforms/claude/agents/lupin.md",
-    "./platforms/claude/agents/madam-pince.md",
-    "./platforms/claude/agents/mcgonagall.md",
-    "./platforms/claude/agents/moody.md",
-    "./platforms/claude/agents/sirius.md",
-    "./platforms/claude/agents/snape.md",
+    "./platforms/claude/agents/archmage.md",
+    "./platforms/claude/agents/dwarf-database.md",
+    "./platforms/claude/agents/familiar.md",
+    "./platforms/claude/agents/grimoire.md",
+    "./platforms/claude/agents/imp.md",
+    "./platforms/claude/agents/oracle.md",
+    "./platforms/claude/agents/sage.md",
+    "./platforms/claude/agents/sentinel.md",
+    "./platforms/claude/agents/spellbreaker.md",
+    "./platforms/claude/agents/trickster.md",
     "./platforms/claude/agents/wizard-backend.md",
-    "./platforms/claude/agents/wizard-database.md",
     "./platforms/claude/agents/wizard-frontend.md",
-    "./platforms/claude/agents/wizard-hero.md",
-    "./platforms/claude/agents/weasley-twins.md"
+    "./platforms/claude/agents/wizard-hero.md"
   ],
   "hooks": "./platforms/claude/hooks/hooks.json",
   "userConfig": {
     "learning_folder": {
       "type": "directory",
       "title": "Learning folder",
-      "description": "Where the skill take-lesson keeps your notes. It holds only general knowledge, no project data.",
+      "description": "Where the skill study-magic keeps your notes. It holds only general knowledge, no project data.",
       "default": "~/.agent-wizardry/learning"
     }
   }

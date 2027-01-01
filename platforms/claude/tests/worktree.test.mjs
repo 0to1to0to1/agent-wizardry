@@ -12,8 +12,7 @@ import { parseEnv } from 'node:util';
 const SCRIPT = fileURLToPath(new URL('../worktree.mjs', import.meta.url));
 const SKELETON = fileURLToPath(new URL('../../../skeleton/project', import.meta.url));
 const REPOSITORY = 'git@example.com:team/app.git';
-const OTHER_PORT = 21900;
-const SERVER = "require('node:http').createServer().listen(Number(process.argv[1]), '127.0.0.1', () => console.log('ready'))";
+const SERVER = "const server = require('node:http').createServer().listen(0, '127.0.0.1', () => console.log(server.address().port))";
 const WORKTREE_FILE = `## Files
 | File | Role |
 |---|---|
@@ -65,10 +64,17 @@ function makeCheckout(folder) {
   git(folder, 'commit', '-m', 'first');
 }
 
-async function startServer(folder, port) {
-  const server = spawn(process.execPath, ['-e', SERVER, String(port)], { cwd: folder, detached: true });
+async function startServerOnFreePort(folder) {
+  const server = spawn(process.execPath, ['-e', SERVER], { cwd: folder, detached: true });
   servers.push(server);
-  await once(server.stdout, 'data');
+  const [port] = await once(server.stdout, 'data');
+
+  return String(port).trim();
+}
+
+function setAppPort(folder, port) {
+  const settings = readFileSync(path.join(folder, '.env.ports'), 'utf-8');
+  write(folder, '.env.ports', settings.replace(/^APP_PORT=.*$/m, `APP_PORT=${port}`));
 }
 
 const answers = async (port) => {
@@ -137,21 +143,21 @@ test('never gives a port that another copy of the repository has in its settings
 
 test('stops the program of the worktree, and leaves a program of another checkout on its own port alone', async () => {
   run('fix-calendar');
-  const ownPort = settingsOf(worktree('fix-calendar')).APP_PORT;
-  await startServer(worktree('fix-calendar'), ownPort);
-  await startServer(checkout, OTHER_PORT);
+  const ownPort = await startServerOnFreePort(worktree('fix-calendar'));
+  setAppPort(worktree('fix-calendar'), ownPort);
+  const otherPort = await startServerOnFreePort(checkout);
 
   const { status } = run('--stop', 'fix-calendar');
 
   assert.equal(status, 0);
   assert.equal(await answers(ownPort), false);
-  assert.equal(await answers(OTHER_PORT), true);
+  assert.equal(await answers(otherPort), true);
 });
 
 test('leaves a program alone that uses a port of the worktree but runs from another folder', async () => {
   run('fix-calendar');
-  const port = settingsOf(worktree('fix-calendar')).APP_PORT;
-  await startServer(checkout, port);
+  const port = await startServerOnFreePort(checkout);
+  setAppPort(worktree('fix-calendar'), port);
 
   const { stdout } = run('--stop', 'fix-calendar');
 
@@ -172,8 +178,8 @@ test('removes the folder and keeps the branch, so no commit is lost', () => {
 test('refuses to remove a worktree with uncommitted work, and stops nothing', async () => {
   run('fix-calendar');
   write(worktree('fix-calendar'), 'new.txt', 'work');
-  const ownPort = settingsOf(worktree('fix-calendar')).APP_PORT;
-  await startServer(worktree('fix-calendar'), ownPort);
+  const ownPort = await startServerOnFreePort(worktree('fix-calendar'));
+  setAppPort(worktree('fix-calendar'), ownPort);
 
   const { status, stderr } = run('--remove', 'fix-calendar');
 

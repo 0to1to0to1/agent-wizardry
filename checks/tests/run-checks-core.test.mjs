@@ -29,9 +29,9 @@ const waitForFile = (file) =>
 const writeFile = (file) => `require('node:fs').writeFileSync(${JSON.stringify(file)}, 'x')`;
 
 test('reads the level and every repeated commit flag', () => {
-  const args = parseRunArgs(['--level', 'stage', '--commit', 'aaa', '--commit', 'bbb']);
+  const args = parseRunArgs(['--level', 'battle', '--commit', 'aaa', '--commit', 'bbb']);
 
-  assert.deepEqual(args, { level: 'stage', commits: ['aaa', 'bbb'], files: [], base: undefined, verbose: false });
+  assert.deepEqual(args, { level: 'battle', commits: ['aaa', 'bbb'], files: [], base: undefined, verbose: false });
 });
 
 test('rejects an unknown level', () => {
@@ -42,8 +42,8 @@ test('rejects the final level without a base, because there is no default branch
   assert.throws(() => parseRunArgs(['--level', 'final']), /final needs --base/);
 });
 
-test('rejects the stage level without a commit, because it must check committed work', () => {
-  assert.throws(() => parseRunArgs(['--level', 'stage']), /stage needs --commit/);
+test('rejects the battle level without a commit, because it must check committed work', () => {
+  assert.throws(() => parseRunArgs(['--level', 'battle']), /battle needs --commit/);
 });
 
 test('marks a check that exits with 0 as passed and one that exits otherwise as failed', async () => {
@@ -63,7 +63,7 @@ test('passes a failed typecheck whose only errors are in story files', async () 
   assert.deepEqual([result.status, result.detail], ['PASS', 'story errors ignored']);
 });
 
-test('passes a failed typecheck whose errors are all outside the files it must guard, because old broken files must not block a story spell', async () => {
+test('passes a failed typecheck whose errors are all outside the files it must guard, because old broken files must not block a story battle', async () => {
   const otherStoryError = 'console.log("libs/ui/Card.stories.tsx(1,1): error TS2322: wrong type."); process.exit(1)';
 
   const [result] = await run([nodeCheck('typecheck', otherStoryError, { failOnlyOnErrorsIn: ['libs/ui/Button.stories.tsx'] })]);
@@ -187,4 +187,17 @@ test('runs a check that writes files before the others start, because they must 
       ['fixer', 'PASS'],
     ],
   );
+});
+
+test('hands over the output and the time of each check that ran, so its findings can be saved', async () => {
+  const finished = [];
+
+  await runChecks({
+    checks: [nodeCheck('boundaries', "console.log('one problem'); process.exit(1)"), { name: 'dead code', skipReason: 'no files' }],
+    repoRoot: workFolder,
+    logsRoot: path.join(workFolder, 'logs'),
+    onFinished: ({ seconds, ...check }) => finished.push({ ...check, isTimed: seconds > 0 }),
+  });
+
+  assert.deepEqual(finished, [{ name: 'boundaries', hasPassed: false, output: 'one problem\n', isTimed: true }]);
 });

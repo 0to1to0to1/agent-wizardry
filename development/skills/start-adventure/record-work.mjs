@@ -1,0 +1,1 @@
+../../../platforms/claude/record-work.mjs

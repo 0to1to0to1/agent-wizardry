@@ -6,12 +6,12 @@ import { isInsideFolders } from './scope-globs.mjs';
 import { isStoryFile } from './story-files.mjs';
 
 const LINT_LEVELS = new Set([LEVELS.CHANGES, LEVELS.COMMIT, LEVELS.EDIT]);
-const TYPECHECK_LEVELS = new Set([LEVELS.CHANGES, LEVELS.COMMIT, LEVELS.STAGE]);
-const LINT_NAME = 'lint (your rules)';
-const BOUNDARIES_NAME = 'boundaries';
+const TYPECHECK_LEVELS = new Set([LEVELS.CHANGES, LEVELS.COMMIT, LEVELS.BATTLE]);
+export const LINT_NAME = 'lint (your rules)';
+export const BOUNDARIES_NAME = 'boundaries';
 const BOUNDARIES_CACHE = 'boundaries';
-const DUPLICATION_NAME = 'duplication';
-const DEAD_CODE_NAME = 'dead code';
+export const DUPLICATION_NAME = 'duplication';
+export const DEAD_CODE_NAME = 'dead code';
 const NOT_INSTALLED = 'strict check tools not installed: run npm install in ai/public/checks';
 
 const commitArgsOf = (commits) => commits.flatMap((commit) => ['--commit', commit]);
@@ -53,7 +53,7 @@ function boundariesCheck({ sources, commits, tools }) {
   ];
 }
 
-function duplicationRun({ run, sources, commits, tools }) {
+function duplicationRun({ run, sources, base, tools }) {
   const { name, paths, ignore = [], pattern, minLines, minTokens } = run;
   const args = [
     tools.duplicationScript,
@@ -64,19 +64,20 @@ function duplicationRun({ run, sources, commits, tools }) {
     String(minLines),
     '--min-tokens',
     String(minTokens),
-    ...commitArgsOf(commits),
+    '--base',
+    base,
     ...sources,
   ];
 
   return { name: `${DUPLICATION_NAME} ${name}`, command: 'node', args };
 }
 
-function duplicationChecks({ sources, commits, tools }) {
+function duplicationChecks({ sources, base, tools }) {
   const runs = tools.duplication ?? [];
   if (runs.length === 0 || sources.length === 0) return [];
   if (!tools.installed) return [{ name: DUPLICATION_NAME, skipReason: NOT_INSTALLED }];
 
-  return runs.map((run) => duplicationRun({ run, sources, commits, tools }));
+  return runs.map((run) => duplicationRun({ run, sources, base, tools }));
 }
 
 function deadCodeCheck({ sources, base, tools }) {
@@ -101,7 +102,7 @@ export function strictChecks({ level, files, commits, base, tools }) {
   const lint = LINT_LEVELS.has(level) ? [lintCheck({ sources, commits, tools })] : [];
   const typechecks = TYPECHECK_LEVELS.has(level) ? typecheckChecks({ sources, commits, tools }) : [];
   const boundaries = TYPECHECK_LEVELS.has(level) ? boundariesCheck({ sources, commits, tools }) : [];
-  const duplication = level === LEVELS.STAGE ? duplicationChecks({ sources, commits, tools }) : [];
+  const duplication = level === LEVELS.FINAL ? duplicationChecks({ sources, base, tools }) : [];
   const deadCode = level === LEVELS.FINAL ? deadCodeCheck({ sources, base, tools }) : [];
 
   return [...lint, ...typechecks, ...boundaries, ...duplication, ...deadCode];

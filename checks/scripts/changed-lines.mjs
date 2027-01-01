@@ -68,3 +68,18 @@ export function isOnChangedLine(changed, file, line) {
 
   return lines === ALL_LINES || (lines instanceof Set && lines.has(line));
 }
+
+function revisionBeforeChange({ commits, base, repoRoot }) {
+  if (base) return git(['merge-base', base, 'HEAD'], repoRoot).trim();
+  if (commits.length === 0) return 'HEAD';
+  const oldestCommit = git(['merge-base', '--octopus', ...commits], repoRoot).trim();
+
+  return `${oldestCommit}^`;
+}
+
+export function textBeforeChange({ file, commits = [], base, repoRoot }) {
+  const revision = revisionBeforeChange({ commits, base, repoRoot });
+  const { status, stdout } = spawnSync('git', ['show', `${revision}:${file}`], { cwd: repoRoot, encoding: 'utf-8' });
+
+  return status === 0 ? stdout : null;
+}

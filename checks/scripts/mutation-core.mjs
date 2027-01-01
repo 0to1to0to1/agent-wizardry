@@ -6,13 +6,16 @@ import { parseArgs } from 'node:util';
 
 import { changedLines } from './changed-lines.mjs';
 import { bunfigText, formatMutationReport, planMutationRuns, strykerConfig, summarizeReport } from './mutation-plan.mjs';
+import { savePackageRuns } from './package-runs.mjs';
 import { EXIT_CODES } from './run-checks-core.mjs';
 
 const CHECKS_ROOT = fileURLToPath(new URL('..', import.meta.url));
 const STRYKER_SCRIPT = path.join(CHECKS_ROOT, 'node_modules/@stryker-mutator/core/bin/stryker.js');
 const RUNNER_PATH = path.join(CHECKS_ROOT, 'node_modules/@hughescr/stryker-bun-runner/dist/index.js');
 const TEMP_FOLDER = '.stryker-tmp';
-const USAGE = 'Usage: node .local-tools/scripts/run-mutation.mjs --base <commit before the stage>';
+const STRYKER_PACKAGE = '@stryker-mutator/core';
+const MS_PER_SECOND = 1000;
+const USAGE = 'Usage: node .local-tools/scripts/run-mutation.mjs --base <commit before the battle>';
 
 function git(args, repoRoot) {
   return spawnSync('git', args, { cwd: repoRoot, encoding: 'utf-8' }).stdout;
@@ -66,6 +69,21 @@ function runOne(run, context) {
   return { project: run.project, summary: summarizeReport({ report: JSON.parse(readFileSync(files.report, 'utf-8')), projectRoot: run.projectRoot }) };
 }
 
+function packageRunOf(run, { summary }, seconds) {
+  const unnoticed = summary && [...summary.survived, ...summary.noCoverage];
+  const found = unnoticed?.map(({ file, mutator, replacement }) => ({ package: STRYKER_PACKAGE, file, what: `${mutator} -> ${replacement}` })) ?? null;
+
+  return { packages: [STRYKER_PACKAGE], files: mutatedRepoFiles(run), isWholeBranch: false, seconds, found };
+}
+
+function runAndRecord(run, context) {
+  const began = performance.now();
+  const result = runOne(run, context);
+  savePackageRuns({ runs: [packageRunOf(run, result, (performance.now() - began) / MS_PER_SECOND)], repoRoot: context.repoRoot, runtimeRoot: context.runtimeRoot, base: context.base });
+
+  return result;
+}
+
 export function runMutation({ repoRoot, runtimeRoot, base, isTestFile, projectOf, bunTestOf, strykerScript = STRYKER_SCRIPT, runnerPath = RUNNER_PATH }) {
   const files = changedFiles(base, repoRoot);
   const { runs, notRun } = planMutationRuns({ changed: changedLines({ files, base, repoRoot }), isTestFile, projectOf, bunTestOf });
@@ -74,10 +92,10 @@ export function runMutation({ repoRoot, runtimeRoot, base, isTestFile, projectOf
   }
   const dirty = uncommitted(files, repoRoot);
   if (dirty.length) {
-    return { exitCode: EXIT_CODES.NOT_VERIFIED, text: `Mutation check refused: files of the stage have uncommitted changes:\n${dirty.join('\n')}` };
+    return { exitCode: EXIT_CODES.NOT_VERIFIED, text: `Mutation check refused: files of the battle have uncommitted changes:\n${dirty.join('\n')}` };
   }
 
-  const results = runs.map((run) => runOne(run, { repoRoot, runtimeRoot, strykerScript, runnerPath }));
+  const results = runs.map((run) => runAndRecord(run, { repoRoot, runtimeRoot, base, strykerScript, runnerPath }));
   const hasError = results.some(({ error }) => error);
 
   return { exitCode: hasError ? EXIT_CODES.FAILED : EXIT_CODES.PASSED, text: formatMutationReport({ results, notRun }) };
